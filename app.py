@@ -7,15 +7,14 @@ app = Flask(__name__)
 app.secret_key = 'super_secret_key'
 ADMIN_PASSWORD = "admin123"
 
+# تنظیمات اولیه
 GYM_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"]
 WEEKDAYS = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"]
 
 def gregorian_to_jalali(gy, gm, gd):
     g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-    if gm > 2:
-        gy2 = gy + 1
-    else:
-        gy2 = gy
+    if gm > 2: gy2 = gy + 1
+    else: gy2 = gy
     days = 355666 + (365 * gy) + ((gy2 + 3) // 4) - ((gy2 + 99) // 100) + ((gy2 + 399) // 400) + gd + g_d_m[gm - 1]
     jy = -1595 + (33 * (days // 12053))
     days %= 12053
@@ -39,14 +38,17 @@ def init_db():
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   name TEXT NOT NULL, unit TEXT NOT NULL, facility TEXT NOT NULL,
                   date TEXT NOT NULL, time TEXT NOT NULL)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS settings
+                 (key TEXT PRIMARY KEY, value TEXT)''')
+    c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('admin_password', 'admin123')")
     conn.commit()
     conn.close()
-
 init_db()
 
-def get_week_dates():
+def get_week_dates(offset=0):
     today = datetime.now()
-    saturday = today - timedelta(days=(today.weekday() - 5) % 7)
+    # تنظیم شنبه
+    saturday = today - timedelta(days=(today.weekday() - 5) % 7) + timedelta(weeks=offset)
     week_dates = []
     for i in range(7):
         day = saturday + timedelta(days=i)
@@ -60,30 +62,33 @@ def get_week_dates():
 
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    week_offset = int(request.args.get('week', 0))
+    
     if request.method == 'POST':
         name = request.form['name']
         unit = request.form['unit']
         facility = request.form['facility']
         date = request.form['date']
-        
-        if facility == 'hall':
-            start_hour = request.form.get('start_hour')
-            start_minute = request.form.get('start_minute')
-            end_hour = request.form.get('end_hour')
-            end_minute = request.form.get('end_minute')
-            if all([start_hour, start_minute, end_hour, end_minute]):
-                time = f"{start_hour}:{start_minute} تا {end_hour}:{end_minute}"
-            else:
-                flash('لطفا ساعت شروع و پایان را انتخاب کنید.', 'error')
-                return redirect(url_for('index'))
-        else:
-            time = request.form.get('gym_slot')
-            if not time:
-                flash('لطفا سانس مورد نظر را انتخاب کنید.', 'error')
-                return redirect(url_for('index'))
+        action = request.form.get('action')
 
         conn = sqlite3.connect('reservations.db')
         c = conn.cursor()
+
+        if action == 'cancel_user':
+            res_id = request.form['res_id']
+            c.execute("DELETE FROM reservations WHERE id=? AND unit=?", (res_id, unit))
+            conn.commit()
+            flash('رزرو شما با موفقیت لغو شد.', 'success')
+            conn.close()
+            return redirect(url_for('index'))
+
+        if facility == 'hall':
+            start_hour, start_minute = request.form.get('start_hour'), request.form.get('start_minute')
+            end_hour, end_minute = request.form.get('end_hour'), request.form.get('end_minute')
+            time = f"{start_hour}:{start_minute} تا {end_hour}:{end_minute}"
+        else:
+            time = request.form.get('gym_slot')
+
         c.execute("SELECT * FROM reservations WHERE facility=? AND date=? AND time=?", (facility, date, time))
         if c.fetchone():
             flash('این سانس قبلاً رزرو شده است.', 'error')
@@ -92,9 +97,9 @@ def index():
             conn.commit()
             flash('رزرو شما با موفقیت ثبت شد!', 'success')
         conn.close()
-        return redirect(url_for('index'))
+        return redirect(url_for('index', week=week_offset))
 
-    week_dates = get_week_dates()
+    week_dates = get_week_dates(week_offset)
     today_str = datetime.now().strftime('%Y-%m-%d')
     
     conn = sqlite3.connect('reservations.db')
@@ -102,27 +107,38 @@ def index():
     c.execute("SELECT date, time, facility FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     booked_data = {}
     for date, time, facility in c.fetchall():
-        if date not in booked_data:
-            booked_data[date] = {}
-        if facility not in booked_data[date]:
-            booked_data[date][facility] = []
+        if date not in booked_data: booked_data[date] = {}
+        if facility not in booked_data[date]: booked_data[date][facility] = []
         booked_data[date][facility].append(time)
+    
+    # واکشی رزروهای کاربر (اگه شماره واحد وارد کرده باشه)
+    user_reservations = []
+    search_unit = request.args.get('search_unit')
+    if search_unit:
+        c.execute("SELECT id, facility, date, time FROM reservations WHERE unit=? AND date >= ?", (search_unit, today_str))
+        user_reservations = c.fetchall()
+    
     conn.close()
 
-    return render_template('index.html', week_dates=week_dates, gym_slots=GYM_SLOTS, booked_data=booked_data, today=today_str)
+    return render_template('index.html', week_dates=week_dates, gym_slots=GYM_SLOTS, booked_data=booked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset)
 
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not session.get('admin_logged_in'):
-            return redirect(url_for('admin_login'))
+        if not session.get('admin_logged_in'): return redirect(url_for('admin_login'))
         return f(*args, **kwargs)
     return decorated_function
 
 @app.route('/admin', methods=['GET', 'POST'])
 def admin_login():
     if request.method == 'POST':
-        if request.form['password'] == ADMIN_PASSWORD:
+        conn = sqlite3.connect('reservations.db')
+        c = conn.cursor()
+        c.execute("SELECT value FROM settings WHERE key='admin_password'")
+        pwd = c.fetchone()[0]
+        conn.close()
+        
+        if request.form['password'] == pwd:
             session['admin_logged_in'] = True
             return redirect(url_for('admin_dashboard'))
         flash('رمز عبور اشتباه است', 'error')
@@ -138,15 +154,29 @@ def admin_dashboard():
     conn.close()
     return render_template('admin.html', reservations=reservations)
 
-@app.route('/admin/delete/<int:id>')
+@app.route('/admin/action/<action>/<int:id>')
 @login_required
-def delete_reservation(id):
+def admin_action(action, id):
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
-    c.execute("DELETE FROM reservations WHERE id=?", (id,))
+    if action == 'delete':
+        c.execute("DELETE FROM reservations WHERE id=?", (id,))
     conn.commit()
     conn.close()
-    flash('رزرو با موفقیت لغو شد.', 'success')
+    flash('عملیات با موفقیت انجام شد.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/change_password', methods=['POST'])
+@login_required
+def change_password():
+    new_pass = request.form['new_password']
+    if new_pass:
+        conn = sqlite3.connect('reservations.db')
+        c = conn.cursor()
+        c.execute("UPDATE settings SET value=? WHERE key='admin_password'", (new_pass,))
+        conn.commit()
+        conn.close()
+        flash('رمز عبور با موفقیت تغییر کرد.', 'success')
     return redirect(url_for('admin_dashboard'))
 
 @app.route('/admin/logout')

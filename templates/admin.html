@@ -4,9 +4,29 @@
 <body class="bg-slate-900 text-white p-8">
     <div class="max-w-5xl mx-auto">
         <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-sky-400">📋 پنل مدیریت رزروها</h1>
-            <a href="/admin/logout" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700">خروج</a>
+            <h1 class="text-3xl font-bold text-sky-400">📋 پنل مدیریت</h1>
+            <div class="flex gap-2">
+                <a href="/" class="bg-slate-700 px-4 py-2 rounded text-sm hover:bg-slate-600">صفحه اصلی</a>
+                <a href="/admin/logout" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700">خروج</a>
+            </div>
         </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="bg-green-600 p-3 rounded mb-4">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- تغییر رمز -->
+        <div class="bg-slate-800 rounded-xl p-4 mb-6 flex items-center gap-4">
+            <span class="font-bold text-sm">تغییر رمز عبور مدیر:</span>
+            <form method="POST" action="/admin/change_password" class="flex gap-2">
+                <input type="text" name="new_password" placeholder="رمز جدید" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
+                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-sm">تغییر</button>
+            </form>
+        </div>
+
+        <!-- جدول رزروها -->
         <div class="bg-slate-800 rounded-xl overflow-hidden shadow-lg">
             <table class="w-full text-right">
                 <thead class="bg-slate-700"><tr><th class="p-4">سالن</th><th class="p-4">تاریخ</th><th class="p-4">ساعت</th><th class="p-4">نام</th><th class="p-4">واحد</th><th class="p-4">عملیات</th></tr></thead>
@@ -16,7 +36,7 @@
                         <td class="p-4 font-bold {% if res[3] == 'gym' %}text-sky-400{% else %}text-purple-400{% endif %}">{{ 'ورزشی' if res[3] == 'gym' else 'اجتماعات' }}</td>
                         <td class="p-4">{{ res[4] }}</td><td class="p-4 font-bold text-sky-400">{{ res[5] }}</td>
                         <td class="p-4">{{ res[1] }}</td><td class="p-4">{{ res[2] }}</td>
-                        <td class="p-4"><a href="/admin/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="bg-red-500 px-3 py-1 rounded text-sm hover:bg-red-600">لغو</a></td>
+                        <td class="p-4"><a href="/admin/action/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="bg-red-500 px-3 py-1 rounded text-sm hover:bg-red-600">لغو</a></td>
                     </tr>
                     {% else %}<tr><td colspan="6" class="p-4 text-center text-slate-400">هیچ رزروی ثبت نشده است</td></tr>{% endfor %}
                 </tbody>
