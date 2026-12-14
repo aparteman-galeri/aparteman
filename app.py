@@ -9,8 +9,7 @@ app.secret_key = 'super_secret_key'
 
 GYM_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"]
 WEEKDAYS = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"]
-
-VALID_UNITS = {'1', '2', '3', '4', '5', '6', '۱', '۲', '۳', '۴', '۵', '۶'}
+UNITS = ["1", "2", "3", "4", "5", "6"]
 
 def get_iran_now():
     return datetime.now(pytz.timezone('Asia/Tehran'))
@@ -36,6 +35,14 @@ def gregorian_to_jalali(gy, gm, gd):
         jm = 7 + ((days - 186) // 30)
         jd = 1 + ((days - 186) % 30)
     return jy, jm, jd
+
+def date_to_jalali_str(date_str):
+    try:
+        dt = datetime.strptime(date_str, '%Y-%m-%d')
+        jy, jm, jd = gregorian_to_jalali(dt.year, dt.month, dt.day)
+        return f"{jy}/{jm:02d}/{jd:02d}"
+    except:
+        return date_str
 
 def init_db():
     conn = sqlite3.connect('reservations.db')
@@ -69,8 +76,11 @@ def get_week_dates(offset=0):
         })
     return week_dates
 
-def to_english_digits(s):
-    return s.translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
+def get_all_future_dates(weeks=4):
+    all_dates = []
+    for w in range(weeks):
+        all_dates.extend(get_week_dates(w))
+    return all_dates
 
 @app.route('/select-device')
 def select_device():
@@ -91,9 +101,8 @@ def index():
     if request.method == 'POST':
         name = request.form['name']
         unit = request.form['unit'].strip()
-        unit_en = to_english_digits(unit)
         
-        if unit_en not in {'1', '2', '3', '4', '5', '6'}:
+        if unit not in UNITS:
             flash('شماره واحد باید بین ۱ تا ۶ باشد.', 'error')
             return redirect(url_for('index', week=week_offset))
 
@@ -136,6 +145,7 @@ def index():
         return redirect(url_for('index', week=week_offset))
 
     week_dates = get_week_dates(week_offset)
+    all_dates = get_all_future_dates(4)
     today_str = get_iran_now().strftime('%Y-%m-%d')
     
     conn = sqlite3.connect('reservations.db')
@@ -157,21 +167,19 @@ def index():
         blocked_data[date].append(time)
 
     c.execute("SELECT date, time FROM reservations WHERE facility='hall' AND date >= ?", (today_str,))
-    hall_reservations = c.fetchall()
+    hall_reservations_raw = c.fetchall()
+    hall_reservations = [(date_to_jalali_str(r[0]), r[1]) for r in hall_reservations_raw]
     
     user_reservations = []
     search_unit = request.args.get('search_unit')
-    if search_unit:
-        search_unit_en = to_english_digits(search_unit.strip())
-        if search_unit_en in {'1', '2', '3', '4', '5', '6'}:
-            c.execute("SELECT id, facility, date, time FROM reservations WHERE unit=? AND date >= ?", (search_unit, today_str))
-            user_reservations = c.fetchall()
-        else:
-            flash('شماره واحد برای جستجو باید بین ۱ تا ۶ باشد.', 'error')
+    if search_unit and search_unit in UNITS:
+        c.execute("SELECT id, facility, date, time FROM reservations WHERE unit=? AND date >= ?", (search_unit, today_str))
+        user_reservations_raw = c.fetchall()
+        user_reservations = [(r[0], r[1], date_to_jalali_str(r[2]), r[3]) for r in user_reservations_raw]
     
     conn.close()
 
-    return render_template('index.html', week_dates=week_dates, gym_slots=GYM_SLOTS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset, hall_reservations=hall_reservations, device=session.get('device'))
+    return render_template('index.html', week_dates=week_dates, all_dates=all_dates, gym_slots=GYM_SLOTS, units=UNITS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset, hall_reservations=hall_reservations, device=session.get('device'))
 
 def login_required(f):
     @wraps(f)
@@ -201,14 +209,15 @@ def admin_dashboard():
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
     c.execute("SELECT id, name, unit, facility, date, time FROM reservations ORDER BY date DESC, time")
-    reservations = c.fetchall()
+    reservations_raw = c.fetchall()
+    reservations = [(r[0], r[1], r[2], r[3], date_to_jalali_str(r[4]), r[5]) for r in reservations_raw]
+    
     c.execute("SELECT id, date, time, reason FROM blocked_slots ORDER BY date, time")
-    blocked = c.fetchall()
+    blocked_raw = c.fetchall()
+    blocked = [(b[0], date_to_jalali_str(b[1]), b[2], b[3]) for b in blocked_raw]
     conn.close()
     
-    all_weeks = []
-    for w in range(4):
-        all_weeks.extend(get_week_dates(w))
+    all_weeks = get_all_future_dates(4)
     
     return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=all_weeks, gym_slots=GYM_SLOTS)
 
