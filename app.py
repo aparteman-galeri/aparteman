@@ -169,8 +169,13 @@ def admin_dashboard():
     c.execute("SELECT id, date, time, reason FROM blocked_slots ORDER BY date, time")
     blocked = c.fetchall()
     conn.close()
-    return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=get_week_dates(0), gym_slots=GYM_SLOTS)
-
+    
+    # ساخت لیست ۴ هفته‌ی آینده برای منوی تاریخ
+    all_weeks = []
+    for w in range(4):
+        all_weeks.extend(get_week_dates(w))
+    
+    return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=all_weeks, gym_slots=GYM_SLOTS)
 @app.route('/admin/block', methods=['POST'])
 @login_required
 def admin_block():
