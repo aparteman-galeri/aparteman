@@ -10,6 +10,8 @@ app.secret_key = 'super_secret_key'
 GYM_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"]
 WEEKDAYS = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"]
 
+VALID_UNITS = {'1', '2', '3', '4', '5', '6', '۱', '۲', '۳', '۴', '۵', '۶'}
+
 def get_iran_now():
     return datetime.now(pytz.timezone('Asia/Tehran'))
 
@@ -67,6 +69,9 @@ def get_week_dates(offset=0):
         })
     return week_dates
 
+def to_english_digits(s):
+    return s.translate(str.maketrans('۰۱۲۳۴۵۶۷۸۹', '0123456789'))
+
 @app.route('/select-device')
 def select_device():
     return render_template('device.html')
@@ -84,7 +89,14 @@ def index():
     week_offset = int(request.args.get('week', 0))
     
     if request.method == 'POST':
-        name, unit = request.form['name'], request.form['unit']
+        name = request.form['name']
+        unit = request.form['unit'].strip()
+        unit_en = to_english_digits(unit)
+        
+        if unit_en not in {'1', '2', '3', '4', '5', '6'}:
+            flash('شماره واحد باید بین ۱ تا ۶ باشد.', 'error')
+            return redirect(url_for('index', week=week_offset))
+
         facility = request.form['facility']
         date = request.form['date']
         action = request.form.get('action')
@@ -150,8 +162,12 @@ def index():
     user_reservations = []
     search_unit = request.args.get('search_unit')
     if search_unit:
-        c.execute("SELECT id, facility, date, time FROM reservations WHERE unit=? AND date >= ?", (search_unit, today_str))
-        user_reservations = c.fetchall()
+        search_unit_en = to_english_digits(search_unit.strip())
+        if search_unit_en in {'1', '2', '3', '4', '5', '6'}:
+            c.execute("SELECT id, facility, date, time FROM reservations WHERE unit=? AND date >= ?", (search_unit, today_str))
+            user_reservations = c.fetchall()
+        else:
+            flash('شماره واحد برای جستجو باید بین ۱ تا ۶ باشد.', 'error')
     
     conn.close()
 
