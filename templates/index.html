@@ -12,15 +12,15 @@
         [data-theme="light"] { --bg-color: #f1f5f9; --text-color: #0f172a; --glass-bg: rgba(255, 255, 255, 0.9); --glass-border: rgba(0, 0, 0, 0.1); }
         body { font-family: 'Vazirmatn', sans-serif; background: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; }
         .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
-        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; }
+        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.2s; }
         .free { background: #10b981; color: white; cursor: pointer; }
-        .free:hover { background: #059669; }
+        .free:hover { background: #059669; transform: scale(1.05); }
         .booked { background: #f43f5e; color: white; }
         .past { background: #334155; color: #94a3b8; }
         .blocked { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
         
-        .gym-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; }
-        .hall-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; }
+        .gym-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; }
+        .hall-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; }
 
         .picker-container { display: flex; justify-content: center; align-items: center; gap: 10px; direction: ltr; padding: 10px; background: var(--glass-bg); border-radius: 12px; border: 1px solid var(--glass-border); position: relative; width: fit-content; margin: 0 auto; }
         .picker-wheel { height: 150px; width: 60px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; text-align: center; mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); padding: 50px 0; }
@@ -49,7 +49,7 @@
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="mb-4 p-4 rounded-xl glass border-r-4 {% if category == 'success' %}text-green-400 border-green-500{% else %}text-red-400 border-red-500{% endif %}">{{ message }}</div>
+                <div class="mb-4 p-4 rounded-xl glass border-r-4 {% if category == 'success' %}text-green-400 border-green-500{% else %}text-red-400 border-red-500{% endif %} animate-pulse">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
