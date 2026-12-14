@@ -15,8 +15,10 @@ def get_iran_now():
 
 def gregorian_to_jalali(gy, gm, gd):
     g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-    if gm > 2: gy2 = gy + 1
-    else: gy2 = gy
+    if gm > 2:
+        gy2 = gy + 1
+    else:
+        gy2 = gy
     days = 355666 + (365 * gy) + ((gy2 + 3) // 4) - ((gy2 + 99) // 100) + ((gy2 + 399) // 400) + gd + g_d_m[gm - 1]
     jy = -1595 + (33 * (days // 12053))
     days %= 12053
@@ -44,12 +46,11 @@ def init_db():
                  (key TEXT PRIMARY KEY, value TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS blocked_slots
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
-                  date TEXT NOT NULL,
-                  time TEXT NOT NULL,
-                  reason TEXT)''')
+                  date TEXT NOT NULL, time TEXT NOT NULL, reason TEXT)''')
     c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('admin_password', 'admin123')")
     conn.commit()
     conn.close()
+
 init_db()
 
 def get_week_dates(offset=0):
@@ -66,8 +67,20 @@ def get_week_dates(offset=0):
         })
     return week_dates
 
+@app.route('/select-device')
+def select_device():
+    return render_template('device.html')
+
+@app.route('/set-device/<device>')
+def set_device(device):
+    session['device'] = device
+    return redirect(url_for('index'))
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
+    if 'device' not in session:
+        return redirect(url_for('select_device'))
+
     week_offset = int(request.args.get('week', 0))
     
     if request.method == 'POST':
@@ -118,15 +131,21 @@ def index():
     c.execute("SELECT date, time, facility FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     booked_data = {}
     for date, time, facility in c.fetchall():
-        if date not in booked_data: booked_data[date] = {}
-        if facility not in booked_data[date]: booked_data[date][facility] = []
+        if date not in booked_data:
+            booked_data[date] = {}
+        if facility not in booked_data[date]:
+            booked_data[date][facility] = []
         booked_data[date][facility].append(time)
 
     c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     blocked_data = {}
     for date, time in c.fetchall():
-        if date not in blocked_data: blocked_data[date] = []
+        if date not in blocked_data:
+            blocked_data[date] = []
         blocked_data[date].append(time)
+
+    c.execute("SELECT date, time FROM reservations WHERE facility='hall' AND date >= ?", (today_str,))
+    hall_reservations = c.fetchall()
     
     user_reservations = []
     search_unit = request.args.get('search_unit')
@@ -136,12 +155,13 @@ def index():
     
     conn.close()
 
-    return render_template('index.html', week_dates=week_dates, gym_slots=GYM_SLOTS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset)
+    return render_template('index.html', week_dates=week_dates, gym_slots=GYM_SLOTS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset, hall_reservations=hall_reservations, device=session.get('device'))
 
 def login_required(f):
     @wraps(f)
     def decorated_function(*args, **kwargs):
-        if not session.get('admin_logged_in'): return redirect(url_for('admin_login'))
+        if not session.get('admin_logged_in'):
+            return redirect(url_for('admin_login'))
         return f(*args, **kwargs)
     return decorated_function
 
@@ -170,12 +190,12 @@ def admin_dashboard():
     blocked = c.fetchall()
     conn.close()
     
-    # ساخت لیست ۴ هفته‌ی آینده برای منوی تاریخ
     all_weeks = []
     for w in range(4):
         all_weeks.extend(get_week_dates(w))
     
     return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=all_weeks, gym_slots=GYM_SLOTS)
+
 @app.route('/admin/block', methods=['POST'])
 @login_required
 def admin_block():
