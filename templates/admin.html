@@ -1,78 +1,86 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
-<head><meta charset="UTF-8"><title>پنل مدیریت</title><script src="https://cdn.tailwindcss.com"></script></head>
-<body class="bg-slate-900 text-white p-8">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>پنل مدیریت</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media (max-width: 768px) {
+            body { zoom: 1; -webkit-text-size-adjust: 100%; }
+            table { font-size: 11px; }
+            th, td { padding: 6px !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-white p-4 md:p-8">
     <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-center mb-6">
-            <h1 class="text-3xl font-bold text-sky-400">📋 پنل مدیریت</h1>
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6">
+            <h1 class="text-xl md:text-3xl font-bold text-sky-400">📋 پنل مدیریت</h1>
             <div class="flex gap-2">
-                <a href="/" class="bg-slate-700 px-4 py-2 rounded text-sm hover:bg-slate-600">صفحه اصلی</a>
-                <a href="/admin/logout" class="bg-red-600 px-4 py-2 rounded text-sm hover:bg-red-700">خروج</a>
+                <a href="/" class="bg-slate-700 px-3 py-2 rounded text-xs md:text-sm hover:bg-slate-600">صفحه اصلی</a>
+                <a href="/admin/logout" class="bg-red-600 px-3 py-2 rounded text-xs md:text-sm hover:bg-red-700">خروج</a>
             </div>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="bg-green-600 p-3 rounded mb-4">{{ message }}</div>
+                <div class="bg-green-600 p-3 rounded mb-4 text-sm">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
-        <!-- بخش قفل کردن سانس با تاریخ شمسی -->
         <div class="bg-slate-800 rounded-xl p-4 mb-6">
-            <h2 class="text-lg font-bold mb-3 text-yellow-400">🔒 قفل کردن سانس (برای تعمیرات)</h2>
+            <h2 class="text-base md:text-lg font-bold mb-3 text-yellow-400">🔒 قفل کردن سانس</h2>
             <form method="POST" action="/admin/block" class="flex flex-wrap gap-2 items-center">
-                <select name="block_date" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
+                <select name="block_date" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-xs md:text-sm w-full md:w-auto">
                     <option value="">انتخاب روز (شمسی)</option>
                     {% for day in week_days %}
                     <option value="{{ day.date }}">{{ day.day_name }} {{ day.day_num }}</option>
                     {% endfor %}
                 </select>
-                <select name="block_time" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
+                <select name="block_time" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-xs md:text-sm w-full md:w-auto">
                     <option value="">انتخاب ساعت</option>
                     {% for slot in gym_slots %}
                     <option value="{{ slot }}">{{ slot }}</option>
                     {% endfor %}
                 </select>
-                <input type="text" name="reason" placeholder="دلیل (اختیاری)" class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
-                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-sm font-bold">قفل کن</button>
+                <input type="text" name="reason" placeholder="دلیل (اختیاری)" class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-xs md:text-sm w-full md:w-auto">
+                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-xs md:text-sm font-bold w-full md:w-auto">قفل کن</button>
             </form>
         </div>
 
-        <!-- لیست سانس‌های قفل شده -->
         <div class="bg-slate-800 rounded-xl p-4 mb-6">
-            <h2 class="text-lg font-bold mb-3 text-red-400">🚫 سانس‌های قفل شده</h2>
+            <h2 class="text-base md:text-lg font-bold mb-3 text-red-400">🚫 سانس‌های قفل شده</h2>
             <div class="space-y-2">
                 {% for b in blocked %}
-                <div class="flex justify-between items-center bg-slate-700/50 p-2 rounded">
-                    <span class="text-sm">{{ b[1] }} - ساعت {{ b[2] }} {% if b[3] %}({{ b[3] }}){% endif %}</span>
-                    <a href="/admin/unblock/{{ b[0] }}" class="bg-green-600 px-3 py-1 rounded text-xs hover:bg-green-500">باز کردن</a>
+                <div class="flex justify-between items-center bg-slate-700/50 p-2 rounded text-xs md:text-sm">
+                    <span>{{ b[1] }} - ساعت {{ b[2] }} {% if b[3] %}({{ b[3] }}){% endif %}</span>
+                    <a href="/admin/unblock/{{ b[0] }}" class="bg-green-600 px-2 py-1 rounded text-xs hover:bg-green-500">باز کردن</a>
                 </div>
                 {% else %}
-                <p class="text-slate-500 text-sm">هیچ سانسی قفل نشده است.</p>
+                <p class="text-slate-500 text-xs md:text-sm">هیچ سانسی قفل نشده است.</p>
                 {% endfor %}
             </div>
         </div>
 
-        <!-- تغییر رمز -->
-        <div class="bg-slate-800 rounded-xl p-4 mb-6 flex items-center gap-4">
-            <span class="font-bold text-sm">تغییر رمز مدیر:</span>
-            <form method="POST" action="/admin/change_password" class="flex gap-2">
-                <input type="text" name="new_password" placeholder="رمز جدید" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
-                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-sm">تغییر</button>
+        <div class="bg-slate-800 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-4">
+            <span class="font-bold text-xs md:text-sm">تغییر رمز مدیر:</span>
+            <form method="POST" action="/admin/change_password" class="flex flex-wrap gap-2">
+                <input type="text" name="new_password" placeholder="رمز جدید" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-xs md:text-sm">
+                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-xs md:text-sm">تغییر</button>
             </form>
         </div>
 
-        <!-- جدول رزروها -->
-        <div class="bg-slate-800 rounded-xl overflow-hidden shadow-lg">
-            <table class="w-full text-right">
-                <thead class="bg-slate-700"><tr><th class="p-4">سالن</th><th class="p-4">تاریخ</th><th class="p-4">ساعت</th><th class="p-4">نام</th><th class="p-4">واحد</th><th class="p-4">عملیات</th></tr></thead>
+        <div class="bg-slate-800 rounded-xl overflow-x-auto shadow-lg">
+            <table class="w-full text-right text-xs md:text-sm">
+                <thead class="bg-slate-700"><tr><th class="p-2 md:p-4">سالن</th><th class="p-2 md:p-4">تاریخ</th><th class="p-2 md:p-4">ساعت</th><th class="p-2 md:p-4">نام</th><th class="p-2 md:p-4">واحد</th><th class="p-2 md:p-4">عملیات</th></tr></thead>
                 <tbody>
                     {% for res in reservations %}
                     <tr class="border-b border-slate-700 hover:bg-slate-700/50">
-                        <td class="p-4 font-bold {% if res[3] == 'gym' %}text-sky-400{% else %}text-purple-400{% endif %}">{{ 'ورزشی' if res[3] == 'gym' else 'اجتماعات' }}</td>
-                        <td class="p-4">{{ res[4] }}</td><td class="p-4 font-bold text-sky-400">{{ res[5] }}</td>
-                        <td class="p-4">{{ res[1] }}</td><td class="p-4">{{ res[2] }}</td>
-                        <td class="p-4"><a href="/admin/action/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="bg-red-500 px-3 py-1 rounded text-sm hover:bg-red-600">لغو</a></td>
+                        <td class="p-2 md:p-4 font-bold {% if res[3] == 'gym' %}text-sky-400{% else %}text-purple-400{% endif %}">{{ 'ورزشی' if res[3] == 'gym' else 'اجتماعات' }}</td>
+                        <td class="p-2 md:p-4">{{ res[4] }}</td><td class="p-2 md:p-4 font-bold text-sky-400">{{ res[5] }}</td>
+                        <td class="p-2 md:p-4">{{ res[1] }}</td><td class="p-2 md:p-4">{{ res[2] }}</td>
+                        <td class="p-2 md:p-4"><a href="/admin/action/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="bg-red-500 px-2 py-1 rounded text-xs hover:bg-red-600">لغو</a></td>
                     </tr>
                     {% else %}<tr><td colspan="6" class="p-4 text-center text-slate-400">هیچ رزروی ثبت نشده است</td></tr>{% endfor %}
                 </tbody>
