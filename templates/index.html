@@ -14,7 +14,7 @@
         .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
         .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.2s; }
         .free { background: #10b981; color: white; cursor: pointer; }
-        .free:hover { background: #059669; transform: scale(1.05); }
+        .free:hover { background: #059669; transform: scale(1.05); box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
         .booked { background: #f43f5e; color: white; }
         .past { background: #334155; color: #94a3b8; }
         .blocked { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
@@ -53,9 +53,24 @@
             {% endfor %}
         {% endwith %}
 
+        <!-- رزروهای سالن اجتماعات (بالای صفحه) -->
+        {% if hall_reservations %}
+        <div class="glass rounded-2xl p-4 mb-6 border border-purple-500/30">
+            <h2 class="text-lg font-bold mb-3 text-purple-300 flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5"></i> رزروهای ثبت‌شده سالن اجتماعات</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
+                {% for res in hall_reservations %}
+                <div class="flex justify-between items-center bg-purple-500/10 p-2 rounded-lg text-sm border border-purple-500/20">
+                    <span class="text-purple-200">{{ res[0] }}</span>
+                    <span class="font-bold text-purple-400">{{ res[1] }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <div class="glass rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-center">
             <form method="GET" class="flex gap-2 w-full md:w-auto">
-                <input type="text" name="search_unit" placeholder="شماره واحد شما" value="{{ search_unit or '' }}" class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-600 text-white w-full md:w-48 focus:outline-none focus:border-sky-500">
+                <input type="text" name="search_unit" placeholder="شماره واحد (۱ تا ۶)" value="{{ search_unit or '' }}" class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-600 text-white w-full md:w-48 focus:outline-none focus:border-sky-500">
                 <button type="submit" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-lg text-white font-bold">رزروهای من</button>
             </form>
             {% if search_unit and user_reservations %}
@@ -113,28 +128,22 @@
         </div>
 
         <div id="content-hall" class="hall-bg rounded-2xl p-6 shadow-xl hidden">
+            <div class="mb-4">
+                <label class="block text-sm font-medium mb-2 text-center text-white">تاریخ رزرو</label>
+                <select id="hall-date-select" class="w-full max-w-xs mx-auto block p-3 rounded-xl bg-slate-900/80 border border-slate-600 text-white text-center">
+                    {% for day in week_dates %}
+                    <option value="{{ day.date }}">{{ day.day_name }} {{ day.day_num }}</option>
+                    {% endfor %}
+                </select>
+            </div>
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center text-white">ساعت شروع</label><div class="picker-container" id="start-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="start-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="start-minute-wheel"></div></div></div>
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center text-white">ساعت پایان</label><div class="picker-container" id="end-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="end-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="end-minute-wheel"></div></div></div>
             <button onclick="openHallModal()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl">ادامه و تکمیل اطلاعات</button>
-
-            <div class="mt-6 bg-black/50 rounded-xl p-4 border border-white/10">
-                <h2 class="text-lg font-bold mb-3 text-white flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5 text-purple-400"></i> رزروهای ثبت‌شده سالن اجتماعات</h2>
-                <div class="space-y-2">
-                    {% for res in hall_reservations %}
-                    <div class="flex justify-between items-center bg-white/10 p-2 rounded-lg text-sm text-white">
-                        <span>{{ res[0] }}</span>
-                        <span class="font-bold text-purple-300">{{ res[1] }}</span>
-                    </div>
-                    {% else %}
-                    <p class="text-slate-400 text-sm">هنوز رزروی برای سالن اجتماعات ثبت نشده است.</p>
-                    {% endfor %}
-                </div>
-            </div>
         </div>
 
-        <div id="modal-gym" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو ورزشی</h2><p id="modal-gym-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="gym"><input type="hidden" name="date" id="gym-date"><input type="hidden" name="gym_slot" id="gym-time"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
+        <div id="modal-gym" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو ورزشی</h2><p id="modal-gym-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="gym"><input type="hidden" name="date" id="gym-date"><input type="hidden" name="gym_slot" id="gym-time"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد (۱ تا ۶)" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
 
-        <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
+        <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد (۱ تا ۶)" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
     </div>
 
     <script>
@@ -149,7 +158,7 @@
         function switchTab(type) { document.getElementById('content-gym').classList.add('hidden'); document.getElementById('content-hall').classList.add('hidden'); document.getElementById('tab-gym').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-gym').classList.add('text-slate-400'); document.getElementById('tab-hall').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-hall').classList.add('text-slate-400'); document.getElementById('content-' + type).classList.remove('hidden'); document.getElementById('tab-' + type).classList.add('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-' + type).classList.remove('text-slate-400'); }
         function openGymModal(date, time) { document.getElementById('modal-gym').classList.remove('hidden'); document.getElementById('modal-gym').classList.add('flex'); document.getElementById('gym-date').value = date; document.getElementById('gym-time').value = time; document.getElementById('modal-gym-info').innerText = `رزرو برای ${time}`; }
         function closeModal(type) { document.getElementById('modal-' + type).classList.add('hidden'); document.getElementById('modal-' + type).classList.remove('flex'); }
-        function openHallModal() { const sH = document.querySelector('#start-hour-wheel .picker-item.selected').dataset.value; const sM = document.querySelector('#start-minute-wheel .picker-item.selected').dataset.value; const eH = document.querySelector('#end-hour-wheel .picker-item.selected').dataset.value; const eM = document.querySelector('#end-minute-wheel .picker-item.selected').dataset.value; document.getElementById('modal-hall').classList.remove('hidden'); document.getElementById('modal-hall').classList.add('flex'); document.getElementById('hall-date').value = new Date().toISOString().split('T')[0]; document.getElementById('hall-start-hour').value = sH; document.getElementById('hall-start-minute').value = sM; document.getElementById('hall-end-hour').value = eH; document.getElementById('hall-end-minute').value = eM; document.getElementById('modal-hall-info').innerText = `از ${sH}:${sM} تا ${eH}:${eM}`; }
+        function openHallModal() { const sH = document.querySelector('#start-hour-wheel .picker-item.selected').dataset.value; const sM = document.querySelector('#start-minute-wheel .picker-item.selected').dataset.value; const eH = document.querySelector('#end-hour-wheel .picker-item.selected').dataset.value; const eM = document.querySelector('#end-minute-wheel .picker-item.selected').dataset.value; const selectedDate = document.getElementById('hall-date-select').value; document.getElementById('modal-hall').classList.remove('hidden'); document.getElementById('modal-hall').classList.add('flex'); document.getElementById('hall-date').value = selectedDate; document.getElementById('hall-start-hour').value = sH; document.getElementById('hall-start-minute').value = sM; document.getElementById('hall-end-hour').value = eH; document.getElementById('hall-end-minute').value = eM; document.getElementById('modal-hall-info').innerText = `تاریخ ${selectedDate} از ${sH}:${sM} تا ${eH}:${eM}`; }
     </script>
 </body>
 </html>
