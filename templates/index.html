@@ -16,6 +16,7 @@
         .free:hover { background: #059669; }
         .booked { background: #f43f5e; color: white; }
         .past { background: #334155; color: #94a3b8; }
+        .blocked { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
         .picker-container { display: flex; justify-content: center; align-items: center; gap: 10px; direction: ltr; padding: 10px; background: var(--bg-color); border-radius: 12px; border: 1px solid var(--glass-border); position: relative; width: fit-content; margin: 0 auto; }
         .picker-wheel { height: 150px; width: 60px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; text-align: center; mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); padding: 50px 0; }
         .picker-wheel::-webkit-scrollbar { display: none; }
@@ -28,7 +29,6 @@
 <body class="min-h-screen py-10 px-4 md:px-8" data-theme="dark">
     <div class="max-w-6xl mx-auto">
         
-        <!-- دکمه‌های بالای صفحه -->
         <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl font-extrabold text-sky-400">رزرو سالن‌ها</h1>
             <div class="flex gap-2">
@@ -43,7 +43,6 @@
             {% endfor %}
         {% endwith %}
 
-        <!-- جستجوی رزروهای من -->
         <div class="glass rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-center">
             <form method="GET" class="flex gap-2 w-full md:w-auto">
                 <input type="text" name="search_unit" placeholder="شماره واحد شما" value="{{ search_unit or '' }}" class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-600 text-white w-full md:w-48 focus:outline-none focus:border-sky-500">
@@ -68,7 +67,6 @@
             {% endif %}
         </div>
 
-        <!-- دکمه‌های جابجایی هفته -->
         <div class="flex justify-center gap-4 mb-4">
             <a href="/?week={{ week_offset - 1 }}" class="px-4 py-2 glass rounded-lg hover:bg-slate-700 text-sm">هفته قبل</a>
             <span class="px-4 py-2 glass rounded-lg text-sm font-bold text-sky-400">هفته {{ week_offset }}</span>
@@ -80,7 +78,6 @@
             <button onclick="switchTab('hall')" id="tab-hall" class="pb-2 text-lg font-bold flex items-center gap-2 text-slate-400">سالن اجتماعات</button>
         </div>
 
-        <!-- جدول ورزشی -->
         <div id="content-gym" class="glass rounded-2xl p-4 shadow-2xl overflow-x-auto">
             <table class="w-full text-center border-collapse">
                 <thead><tr><th class="p-2 text-slate-400 w-16">ساعت</th>{% for day in week_dates %}<th class="p-2 border-b border-slate-700"><div class="font-bold">{{ day.day_name }}</div><div class="text-xs text-slate-400">{{ day.day_num }}</div></th>{% endfor %}</tr></thead>
@@ -91,8 +88,10 @@
                         {% for day in week_dates %}
                             {% set is_past = day.date < today and week_offset == 0 %}
                             {% set is_booked = day.date in booked_data and 'gym' in booked_data[day.date] and time in booked_data[day.date]['gym'] %}
+                            {% set is_blocked = day.date in blocked_data and time in blocked_data[day.date] %}
                             <td class="p-1">
                                 {% if is_past %}<div class="grid-cell past">گذشته</div>
+                                {% elif is_blocked %}<div class="grid-cell blocked" title="قفل شده">🔒 قفل</div>
                                 {% elif is_booked %}<div class="grid-cell booked">رزرو شده</div>
                                 {% else %}<div class="grid-cell free" onclick="openGymModal('{{ day.date }}', '{{ time }}')">آزاد</div>{% endif %}
                             </td>
@@ -103,14 +102,12 @@
             </table>
         </div>
 
-        <!-- بخش سالن اجتماعات -->
         <div id="content-hall" class="glass rounded-2xl p-6 shadow-xl hidden">
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center">ساعت شروع</label><div class="picker-container" id="start-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="start-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="start-minute-wheel"></div></div></div>
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center">ساعت پایان</label><div class="picker-container" id="end-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="end-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="end-minute-wheel"></div></div></div>
             <button onclick="openHallModal()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl">ادامه و تکمیل اطلاعات</button>
         </div>
 
-        <!-- مودال‌ها -->
         <div id="modal-gym" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو ورزشی</h2><p id="modal-gym-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="gym"><input type="hidden" name="date" id="gym-date"><input type="hidden" name="gym_slot" id="gym-time"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
 
         <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><input type="text" name="unit" placeholder="شماره واحد" required class="w-full p-2 rounded bg-slate-700 text-white"><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
@@ -118,56 +115,17 @@
 
     <script>
         lucide.createIcons();
-        
-        // تم
-        function toggleTheme() {
-            const body = document.body;
-            body.dataset.theme = body.dataset.theme === 'dark' ? 'light' : 'dark';
-        }
-
-        // چرخ ساعت
+        function toggleTheme() { const body = document.body; body.dataset.theme = body.dataset.theme === 'dark' ? 'light' : 'dark'; }
         const hours = Array.from({length: 24}, (_, i) => String(i).padStart(2, '0'));
         const minutes = Array.from({length: 60}, (_, i) => String(i).padStart(2, '0'));
-        function populateWheel(wheelId, items, initialIndex) {
-            const wheel = document.getElementById(wheelId);
-            wheel.innerHTML = '';
-            items.forEach((item) => { const div = document.createElement('div'); div.className = 'picker-item'; div.innerText = item; div.dataset.value = item; wheel.appendChild(div); });
-            setTimeout(() => { wheel.scrollTop = initialIndex * 50; updateWheelSelection(wheel); }, 100);
-        }
-        function updateWheelSelection(wheel) {
-            const selectedIndex = Math.round(wheel.scrollTop / 50);
-            wheel.querySelectorAll('.picker-item').forEach((item, index) => { if (index === selectedIndex) item.classList.add('selected'); else item.classList.remove('selected'); });
-        }
-        populateWheel('start-hour-wheel', hours, 8); populateWheel('start-minute-wheel', minutes, 0);
-        populateWheel('end-hour-wheel', hours, 10); populateWheel('end-minute-wheel', minutes, 0);
+        function populateWheel(wheelId, items, initialIndex) { const wheel = document.getElementById(wheelId); wheel.innerHTML = ''; items.forEach((item) => { const div = document.createElement('div'); div.className = 'picker-item'; div.innerText = item; div.dataset.value = item; wheel.appendChild(div); }); setTimeout(() => { wheel.scrollTop = initialIndex * 50; updateWheelSelection(wheel); }, 100); }
+        function updateWheelSelection(wheel) { const selectedIndex = Math.round(wheel.scrollTop / 50); wheel.querySelectorAll('.picker-item').forEach((item, index) => { if (index === selectedIndex) item.classList.add('selected'); else item.classList.remove('selected'); }); }
+        populateWheel('start-hour-wheel', hours, 8); populateWheel('start-minute-wheel', minutes, 0); populateWheel('end-hour-wheel', hours, 10); populateWheel('end-minute-wheel', minutes, 0);
         document.querySelectorAll('.picker-wheel').forEach(wheel => { wheel.addEventListener('scroll', () => updateWheelSelection(wheel)); });
-
-        function switchTab(type) {
-            document.getElementById('content-gym').classList.add('hidden'); document.getElementById('content-hall').classList.add('hidden');
-            document.getElementById('tab-gym').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-gym').classList.add('text-slate-400');
-            document.getElementById('tab-hall').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-hall').classList.add('text-slate-400');
-            document.getElementById('content-' + type).classList.remove('hidden');
-            document.getElementById('tab-' + type).classList.add('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-' + type).classList.remove('text-slate-400');
-        }
-
-        function openGymModal(date, time) {
-            document.getElementById('modal-gym').classList.remove('hidden'); document.getElementById('modal-gym').classList.add('flex');
-            document.getElementById('gym-date').value = date; document.getElementById('gym-time').value = time;
-            document.getElementById('modal-gym-info').innerText = `رزرو برای ${time}`;
-        }
+        function switchTab(type) { document.getElementById('content-gym').classList.add('hidden'); document.getElementById('content-hall').classList.add('hidden'); document.getElementById('tab-gym').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-gym').classList.add('text-slate-400'); document.getElementById('tab-hall').classList.remove('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-hall').classList.add('text-slate-400'); document.getElementById('content-' + type).classList.remove('hidden'); document.getElementById('tab-' + type).classList.add('text-sky-400', 'border-b-2', 'border-sky-400'); document.getElementById('tab-' + type).classList.remove('text-slate-400'); }
+        function openGymModal(date, time) { document.getElementById('modal-gym').classList.remove('hidden'); document.getElementById('modal-gym').classList.add('flex'); document.getElementById('gym-date').value = date; document.getElementById('gym-time').value = time; document.getElementById('modal-gym-info').innerText = `رزرو برای ${time}`; }
         function closeModal(type) { document.getElementById('modal-' + type).classList.add('hidden'); document.getElementById('modal-' + type).classList.remove('flex'); }
-
-        function openHallModal() {
-            const sH = document.querySelector('#start-hour-wheel .picker-item.selected').dataset.value;
-            const sM = document.querySelector('#start-minute-wheel .picker-item.selected').dataset.value;
-            const eH = document.querySelector('#end-hour-wheel .picker-item.selected').dataset.value;
-            const eM = document.querySelector('#end-minute-wheel .picker-item.selected').dataset.value;
-            document.getElementById('modal-hall').classList.remove('hidden'); document.getElementById('modal-hall').classList.add('flex');
-            document.getElementById('hall-date').value = new Date().toISOString().split('T')[0];
-            document.getElementById('hall-start-hour').value = sH; document.getElementById('hall-start-minute').value = sM;
-            document.getElementById('hall-end-hour').value = eH; document.getElementById('hall-end-minute').value = eM;
-            document.getElementById('modal-hall-info').innerText = `از ${sH}:${sM} تا ${eH}:${eM}`;
-        }
+        function openHallModal() { const sH = document.querySelector('#start-hour-wheel .picker-item.selected').dataset.value; const sM = document.querySelector('#start-minute-wheel .picker-item.selected').dataset.value; const eH = document.querySelector('#end-hour-wheel .picker-item.selected').dataset.value; const eM = document.querySelector('#end-minute-wheel .picker-item.selected').dataset.value; document.getElementById('modal-hall').classList.remove('hidden'); document.getElementById('modal-hall').classList.add('flex'); document.getElementById('hall-date').value = new Date().toISOString().split('T')[0]; document.getElementById('hall-start-hour').value = sH; document.getElementById('hall-start-minute').value = sM; document.getElementById('hall-end-hour').value = eH; document.getElementById('hall-end-minute').value = eM; document.getElementById('modal-hall-info').innerText = `از ${sH}:${sM} تا ${eH}:${eM}`; }
     </script>
 </body>
 </html>
