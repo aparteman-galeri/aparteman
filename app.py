@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 import sqlite3
 from datetime import datetime, timedelta
+import pytz
 from functools import wraps
 
 app = Flask(__name__)
@@ -8,6 +9,9 @@ app.secret_key = 'super_secret_key'
 
 GYM_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"]
 WEEKDAYS = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"]
+
+def get_iran_now():
+    return datetime.now(pytz.timezone('Asia/Tehran'))
 
 def gregorian_to_jalali(gy, gm, gd):
     g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
@@ -49,7 +53,7 @@ def init_db():
 init_db()
 
 def get_week_dates(offset=0):
-    today = datetime.now()
+    today = get_iran_now()
     saturday = today - timedelta(days=(today.weekday() - 5) % 7) + timedelta(weeks=offset)
     week_dates = []
     for i in range(7):
@@ -108,7 +112,7 @@ def index():
         return redirect(url_for('index', week=week_offset))
 
     week_dates = get_week_dates(week_offset)
-    today_str = datetime.now().strftime('%Y-%m-%d')
+    today_str = get_iran_now().strftime('%Y-%m-%d')
     
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
@@ -119,7 +123,6 @@ def index():
         if facility not in booked_data[date]: booked_data[date][facility] = []
         booked_data[date][facility].append(time)
 
-    # واکشی سانس‌های قفل شده
     c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     blocked_data = {}
     for date, time in c.fetchall():
