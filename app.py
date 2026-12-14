@@ -94,7 +94,6 @@ def index():
         else:
             time = request.form.get('gym_slot')
 
-        # چک کردن اینکه سانس قفل نباشه
         c.execute("SELECT * FROM blocked_slots WHERE date=? AND time=?", (date, time))
         if c.fetchone():
             flash('این سانس توسط مدیر قفل شده است.', 'error')
@@ -170,7 +169,7 @@ def admin_dashboard():
     c.execute("SELECT id, date, time, reason FROM blocked_slots ORDER BY date, time")
     blocked = c.fetchall()
     conn.close()
-    return render_template('admin.html', reservations=reservations, blocked=blocked)
+    return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=get_week_dates(0), gym_slots=GYM_SLOTS)
 
 @app.route('/admin/block', methods=['POST'])
 @login_required
