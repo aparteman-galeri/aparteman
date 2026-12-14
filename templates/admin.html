@@ -17,14 +17,18 @@
             {% endfor %}
         {% endwith %}
 
-        <!-- بخش قفل کردن سانس -->
         <div class="bg-slate-800 rounded-xl p-4 mb-6">
-            <h2 class="text-lg font-bold mb-3 text-yellow-400">🔒 قفل کردن سانس (برای تعمیرات یا مراسم)</h2>
+            <h2 class="text-lg font-bold mb-3 text-yellow-400">🔒 قفل کردن سانس</h2>
             <form method="POST" action="/admin/block" class="flex flex-wrap gap-2 items-center">
-                <input type="date" name="block_date" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
+                <select name="block_date" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
+                    <option value="">انتخاب روز (شمسی)</option>
+                    {% for day in week_days %}
+                    <option value="{{ day.date }}">{{ day.day_name }} {{ day.day_num }}</option>
+                    {% endfor %}
+                </select>
                 <select name="block_time" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-sm">
                     <option value="">انتخاب ساعت</option>
-                    {% for slot in ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"] %}
+                    {% for slot in gym_slots %}
                     <option value="{{ slot }}">{{ slot }}</option>
                     {% endfor %}
                 </select>
@@ -33,7 +37,6 @@
             </form>
         </div>
 
-        <!-- لیست سانس‌های قفل شده -->
         <div class="bg-slate-800 rounded-xl p-4 mb-6">
             <h2 class="text-lg font-bold mb-3 text-red-400">🚫 سانس‌های قفل شده</h2>
             <div class="space-y-2">
@@ -48,7 +51,6 @@
             </div>
         </div>
 
-        <!-- تغییر رمز -->
         <div class="bg-slate-800 rounded-xl p-4 mb-6 flex items-center gap-4">
             <span class="font-bold text-sm">تغییر رمز مدیر:</span>
             <form method="POST" action="/admin/change_password" class="flex gap-2">
@@ -57,7 +59,6 @@
             </form>
         </div>
 
-        <!-- جدول رزروها -->
         <div class="bg-slate-800 rounded-xl overflow-hidden shadow-lg">
             <table class="w-full text-right">
                 <thead class="bg-slate-700"><tr><th class="p-4">سالن</th><th class="p-4">تاریخ</th><th class="p-4">ساعت</th><th class="p-4">نام</th><th class="p-4">واحد</th><th class="p-4">عملیات</th></tr></thead>
