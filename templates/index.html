@@ -160,6 +160,11 @@
                     <button type="button" onclick="setSessions(12)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600 border border-slate-600">۳ ماه</button>
                 </div>
             </div>
+            <div class="bg-yellow-900/30 border border-yellow-600/50 rounded-lg p-3 text-xs text-yellow-200 text-right">
+                <p class="font-bold mb-1">📜 قوانین سالن ورزشی:</p>
+                <p>• ازتون خواهش مندم پس از پایان کارتون وسایل رو سر جای اولیه بزارید و همینجوری وسط سالن رها نکنید.</p>
+                <p>• خواهش مندم با کفش کثیف وارد سالن نشین.</p>
+            </div>
             <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
 
         <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><select name="unit" required class="w-full p-2 rounded bg-slate-700 text-white"><option value="">انتخاب واحد</option>{% for u in units %}<option value="{{ u }}">واحد {{ u }}</option>{% endfor %}</select><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
