@@ -206,46 +206,75 @@ def admin_login():
 @app.route('/admin/dashboard')
 @login_required
 def admin_dashboard():
+    week_offset = int(request.args.get('week', 0))
+    week_dates = get_week_dates(week_offset)
+    today_str = get_iran_now().strftime('%Y-%m-%d')
+    
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
     c.execute("SELECT id, name, unit, facility, date, time FROM reservations ORDER BY date DESC, time")
     reservations_raw = c.fetchall()
     reservations = [(r[0], r[1], r[2], r[3], date_to_jalali_str(r[4]), r[5]) for r in reservations_raw]
     
-    c.execute("SELECT id, date, time, reason FROM blocked_slots ORDER BY date, time")
-    blocked_raw = c.fetchall()
-    blocked = [(b[0], date_to_jalali_str(b[1]), b[2], b[3]) for b in blocked_raw]
+    c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
+    blocked_data = {}
+    for date, time in c.fetchall():
+        if date not in blocked_data:
+            blocked_data[date] = []
+        blocked_data[date].append(time)
+    
+    c.execute("SELECT date, time, facility FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
+    booked_data = {}
+    for date, time, facility in c.fetchall():
+        if date not in booked_data:
+            booked_data[date] = {}
+        if facility not in booked_data[date]:
+            booked_data[date][facility] = []
+        booked_data[date][facility].append(time)
+    
     conn.close()
     
-    all_weeks = get_all_future_dates(4)
-    
-    return render_template('admin.html', reservations=reservations, blocked=blocked, week_days=all_weeks, gym_slots=GYM_SLOTS)
+    return render_template('admin.html', reservations=reservations, week_dates=week_dates, gym_slots=GYM_SLOTS, blocked_data=blocked_data, booked_data=booked_data, today=today_str, week_offset=week_offset)
 
-@app.route('/admin/block', methods=['POST'])
+@app.route('/admin/toggle_block', methods=['POST'])
 @login_required
-def admin_block():
-    date = request.form['block_date']
-    time = request.form['block_time']
-    reason = request.form.get('reason', '')
-    if date and time:
-        conn = sqlite3.connect('reservations.db')
-        c = conn.cursor()
-        c.execute("INSERT INTO blocked_slots (date, time, reason) VALUES (?, ?, ?)", (date, time, reason))
-        conn.commit()
-        conn.close()
-        flash('سانس با موفقیت قفل شد.', 'success')
-    return redirect(url_for('admin_dashboard'))
-
-@app.route('/admin/unblock/<int:id>')
-@login_required
-def admin_unblock(id):
+def admin_toggle_block():
+    date = request.form['date']
+    time = request.form['time']
+    week_offset = request.form.get('week_offset', 0)
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
-    c.execute("DELETE FROM blocked_slots WHERE id=?", (id,))
+    c.execute("SELECT id FROM blocked_slots WHERE date=? AND time=?", (date, time))
+    existing = c.fetchone()
+    if existing:
+        c.execute("DELETE FROM blocked_slots WHERE id=?", (existing[0],))
+        flash('قفل سانس باز شد.', 'success')
+    else:
+        c.execute("INSERT INTO blocked_slots (date, time, reason) VALUES (?, ?, ?)", (date, time, 'قفل توسط مدیر'))
+        flash('سانس با موفقیت قفل شد.', 'success')
     conn.commit()
     conn.close()
-    flash('قفل سانس باز شد.', 'success')
-    return redirect(url_for('admin_dashboard'))
+    return redirect(url_for('admin_dashboard', week=week_offset))
+
+@app.route('/admin/bulk_block', methods=['POST'])
+@login_required
+def admin_bulk_block():
+    time = request.form['bulk_time']
+    dates = request.form.getlist('bulk_dates')
+    week_offset = request.form.get('week_offset', 0)
+    if time and dates:
+        conn = sqlite3.connect('reservations.db')
+        c = conn.cursor()
+        count = 0
+        for date in dates:
+            c.execute("SELECT id FROM blocked_slots WHERE date=? AND time=?", (date, time))
+            if not c.fetchone():
+                c.execute("INSERT INTO blocked_slots (date, time, reason) VALUES (?, ?, ?)", (date, time, 'قفل گروهی'))
+                count += 1
+        conn.commit()
+        conn.close()
+        flash(f'{count} سانس با موفقیت قفل شد.', 'success')
+    return redirect(url_for('admin_dashboard', week=week_offset))
 
 @app.route('/admin/action/<action>/<int:id>')
 @login_required
