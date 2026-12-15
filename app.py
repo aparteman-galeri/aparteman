@@ -125,22 +125,43 @@ def index():
             start_hour, start_minute = request.form.get('start_hour'), request.form.get('start_minute')
             end_hour, end_minute = request.form.get('end_hour'), request.form.get('end_minute')
             time = f"{start_hour}:{start_minute} تا {end_hour}:{end_minute}"
+            c.execute("SELECT * FROM reservations WHERE facility=? AND date=? AND time=?", (facility, date, time))
+            if c.fetchone():
+                flash('این سانس قبلاً رزرو شده است.', 'error')
+            else:
+                c.execute("INSERT INTO reservations (name, unit, facility, date, time) VALUES (?, ?, ?, ?, ?)", (name, unit, facility, date, time))
+                conn.commit()
+                flash('رزرو شما با موفقیت ثبت شد!', 'success')
         else:
             time = request.form.get('gym_slot')
-
-        c.execute("SELECT * FROM blocked_slots WHERE date=? AND time=?", (date, time))
-        if c.fetchone():
-            flash('این سانس توسط مدیر قفل شده است.', 'error')
-            conn.close()
-            return redirect(url_for('index', week=week_offset))
-
-        c.execute("SELECT * FROM reservations WHERE facility=? AND date=? AND time=?", (facility, date, time))
-        if c.fetchone():
-            flash('این سانس قبلاً رزرو شده است.', 'error')
-        else:
-            c.execute("INSERT INTO reservations (name, unit, facility, date, time) VALUES (?, ?, ?, ?, ?)", (name, unit, facility, date, time))
+            sessions = int(request.form.get('sessions', 1))
+            c.execute("SELECT * FROM blocked_slots WHERE date=? AND time=?", (date, time))
+            if c.fetchone():
+                flash('این سانس توسط مدیر قفل شده است.', 'error')
+                conn.close()
+                return redirect(url_for('index', week=week_offset))
+            
+            # بررسی همه تاریخ‌ها قبل از ثبت
+            dates_to_book = []
+            current_date = datetime.strptime(date, '%Y-%m-%d')
+            for i in range(sessions):
+                target_date = (current_date + timedelta(weeks=i)).strftime('%Y-%m-%d')
+                c.execute("SELECT * FROM reservations WHERE facility='gym' AND date=? AND time=?", (target_date, time))
+                if c.fetchone():
+                    flash(f'سانس {target_date} ساعت {time} قبلاً رزرو شده است.', 'error')
+                    conn.close()
+                    return redirect(url_for('index', week=week_offset))
+                c.execute("SELECT * FROM blocked_slots WHERE date=? AND time=?", (target_date, time))
+                if c.fetchone():
+                    flash(f'سانس {target_date} ساعت {time} توسط مدیر قفل شده است.', 'error')
+                    conn.close()
+                    return redirect(url_for('index', week=week_offset))
+                dates_to_book.append(target_date)
+            
+            for target_date in dates_to_book:
+                c.execute("INSERT INTO reservations (name, unit, facility, date, time) VALUES (?, ?, ?, ?, ?)", (name, unit, 'gym', target_date, time))
             conn.commit()
-            flash('رزرو شما با موفقیت ثبت شد!', 'success')
+            flash(f'{sessions} جلسه با موفقیت ثبت شد!', 'success')
         conn.close()
         return redirect(url_for('index', week=week_offset))
 
