@@ -7,7 +7,7 @@ from functools import wraps
 app = Flask(__name__)
 app.secret_key = 'super_secret_key'
 
-GYM_SLOTS = ["08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30"]
+GYM_SLOTS = ["05:00", "06:30", "08:00", "09:30", "11:00", "12:30", "14:00", "15:30", "17:00", "18:30", "20:00", "21:30", "23:00"]
 WEEKDAYS = ["شنبه", "یک‌شنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنج‌شنبه", "جمعه"]
 UNITS = ["1", "2", "3", "4", "5", "6"]
 
@@ -141,7 +141,6 @@ def index():
                 conn.close()
                 return redirect(url_for('index', week=week_offset))
             
-            # بررسی همه تاریخ‌ها قبل از ثبت
             dates_to_book = []
             current_date = datetime.strptime(date, '%Y-%m-%d')
             for i in range(sessions):
