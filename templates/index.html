@@ -148,16 +148,16 @@
         <div id="modal-gym" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو ورزشی</h2><p id="modal-gym-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="gym"><input type="hidden" name="date" id="gym-date"><input type="hidden" name="gym_slot" id="gym-time"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><select name="unit" required class="w-full p-2 rounded bg-slate-700 text-white"><option value="">انتخاب واحد</option>{% for u in units %}<option value="{{ u }}">واحد {{ u }}</option>{% endfor %}</select>
             <div class="bg-slate-800/80 p-3 rounded-lg">
                 <label class="block text-sm font-bold mb-2">تعداد جلسات (رزرو بلندمدت)</label>
-                <div class="flex items-center justify-center gap-4 mb-2">
-                    <button type="button" onclick="changeSessions(-1)" class="bg-slate-600 w-8 h-8 rounded-full text-lg font-bold">−</button>
-                    <span id="sessions-display" class="text-xl font-bold text-sky-400">1</span>
-                    <button type="button" onclick="changeSessions(1)" class="bg-slate-600 w-8 h-8 rounded-full text-lg font-bold">+</button>
+                <div class="flex items-center justify-center gap-4 mb-3">
+                    <button type="button" onclick="changeSessions(1)" class="bg-slate-600 w-8 h-8 rounded-full text-lg font-bold hover:bg-slate-500">+</button>
+                    <span id="sessions-display" class="text-xl font-bold text-sky-400 w-8 text-center">1</span>
+                    <button type="button" onclick="changeSessions(-1)" class="bg-slate-600 w-8 h-8 rounded-full text-lg font-bold hover:bg-slate-500">−</button>
                 </div>
                 <input type="hidden" name="sessions" id="sessions-input" value="1">
-                <div class="flex gap-2 justify-center mt-2">
-                    <button type="button" onclick="setSessions(4)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600">۱ ماه</button>
-                    <button type="button" onclick="setSessions(8)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600">۲ ماه</button>
-                    <button type="button" onclick="setSessions(12)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600">۳ ماه</button>
+                <div class="flex gap-2 justify-center">
+                    <button type="button" onclick="setSessions(4)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600 border border-slate-600">۱ ماه</button>
+                    <button type="button" onclick="setSessions(8)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600 border border-slate-600">۲ ماه</button>
+                    <button type="button" onclick="setSessions(12)" class="bg-slate-700 px-3 py-1 rounded text-xs hover:bg-slate-600 border border-slate-600">۳ ماه</button>
                 </div>
             </div>
             <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
