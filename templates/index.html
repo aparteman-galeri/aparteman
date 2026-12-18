@@ -13,8 +13,39 @@
         body { font-family: 'Vazirmatn', sans-serif; background: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; }
         .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
         .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.2s; }
-        .free { background: #10b981; color: white; cursor: pointer; }
-        .free:hover { background: #059669; transform: scale(1.05); box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+        .free { 
+          background: linear-gradient(135deg, #10b981, #059669); 
+          color: white; 
+          cursor: pointer; 
+          position: relative;
+          overflow: hidden;
+          animation: pulse-free 2s infinite;
+        }
+        .free:hover { 
+          background: linear-gradient(135deg, #059669, #047857); 
+          transform: scale(1.08); 
+          box-shadow: 0 0 25px rgba(16, 185, 129, 0.8), 0 0 50px rgba(16, 185, 129, 0.3); 
+          animation: none;
+        }
+        .free::after {
+          content: '';
+          position: absolute;
+          top: -50%;
+          left: -50%;
+          width: 200%;
+          height: 200%;
+          background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+          transform: rotate(45deg);
+          animation: shine 3s infinite;
+        }
+        @keyframes pulse-free {
+          0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.4); }
+          50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+        }
+        @keyframes shine {
+          0% { transform: translateX(-100%) rotate(45deg); }
+          100% { transform: translateX(100%) rotate(45deg); }
+        }
         .booked { background: #f43f5e; color: white; }
         .past { background: #334155; color: #94a3b8; }
         .blocked { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
@@ -29,6 +60,35 @@
         .picker-item.selected { color: #38bdf8; transform: scale(1.1); }
         .picker-colon { font-size: 24px; font-weight: bold; color: #38bdf8; }
         .picker-highlight { position: absolute; top: 50%; left: 10px; right: 10px; height: 50px; transform: translateY(-50%); background: rgba(56, 189, 248, 0.1); border-top: 2px solid #38bdf8; border-bottom: 2px solid #38bdf8; border-radius: 8px; pointer-events: none; z-index: 10; }
+        
+        .btn-neon {
+          position: relative; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 700; color: #fff;
+          background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; border-radius: 12px;
+          cursor: pointer; overflow: hidden; transition: all 0.3s ease;
+          box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+        }
+        .btn-neon::before {
+          content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+          transition: left 0.5s ease;
+        }
+        .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(14, 165, 233, 0.8), 0 0 50px rgba(99, 102, 241, 0.4); }
+        .btn-neon:hover::before { left: 100%; }
+
+        .hall-card {
+          display: flex; justify-content: space-between; align-items: center;
+          padding: 0.75rem 1rem; background: rgba(139, 92, 246, 0.1);
+          border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;
+          transition: all 0.3s ease; position: relative; overflow: hidden;
+        }
+        .hall-card::before {
+          content: ''; position: absolute; right: 0; top: 0; height: 100%; width: 4px;
+          background: linear-gradient(to bottom, #a855f7, #6366f1); transition: width 0.3s ease;
+        }
+        .hall-card:hover { background: rgba(139, 92, 246, 0.2); transform: translateX(-5px); box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
+        .hall-card:hover::before { width: 100%; opacity: 0.1; }
+        .hall-date { color: #d8b4fe; font-size: 0.85rem; }
+        .hall-time { color: #a855f7; font-weight: 700; font-size: 0.9rem; }
         
         @media (max-width: 768px) {
             body { zoom: 1; -webkit-text-size-adjust: 100%; }
@@ -58,9 +118,9 @@
             <h2 class="text-lg font-bold mb-3 text-purple-300 flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5"></i> رزروهای ثبت‌شده سالن اجتماعات</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 {% for res in hall_reservations %}
-                <div class="flex justify-between items-center bg-purple-500/10 p-2 rounded-lg text-sm border border-purple-500/20">
-                    <span class="text-purple-200">{{ res[0] }}</span>
-                    <span class="font-bold text-purple-400">{{ res[1] }}</span>
+                <div class="hall-card">
+                    <span class="hall-date">{{ res[0] }}</span>
+                    <span class="hall-time">{{ res[1] }}</span>
                 </div>
                 {% endfor %}
             </div>
@@ -75,7 +135,7 @@
                     <option value="{{ u }}" {% if search_unit == u %}selected{% endif %}>واحد {{ u }}</option>
                     {% endfor %}
                 </select>
-                <button type="submit" class="bg-sky-600 hover:bg-sky-500 px-4 py-2 rounded-lg text-white font-bold">رزروهای من</button>
+                <button type="submit" class="btn-neon">رزروهای من</button>
             </form>
             {% if search_unit and user_reservations %}
                 <div class="flex-1 flex flex-wrap gap-2">
