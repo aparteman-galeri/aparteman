@@ -6,13 +6,27 @@
     <title>پنل مدیریت</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.2s; }
-        .free { background: #10b981; color: white; cursor: pointer; }
-        .free:hover { background: #059669; transform: scale(1.05); }
-        .booked { background: #f43f5e; color: white; cursor: not-allowed; }
-        .past { background: #334155; color: #94a3b8; cursor: not-allowed; }
-        .blocked { background: #4b5563; color: #d1d5db; cursor: pointer; }
-        .blocked:hover { background: #6b7280; }
+        body { font-family: 'Vazirmatn', sans-serif; }
+        .glass { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(255,255,255,0.1); backdrop-filter: blur(12px); }
+        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.25s ease; }
+        .free { background: linear-gradient(135deg, #10b981, #059669); color: white; cursor: pointer; position: relative; overflow: hidden; animation: pulse-free 2s infinite; }
+        .free:hover { background: linear-gradient(135deg, #059669, #047857); transform: scale(1.08); box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); animation: none; }
+        @keyframes pulse-free { 0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); } }
+        .booked { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; }
+        .past { background: #334155; color: #94a3b8; }
+        .blocked { background: linear-gradient(135deg, #ef4444, #b91c1c); color: white; cursor: pointer; position: relative; overflow: hidden; animation: pulse-blocked 2s infinite; }
+        .blocked:hover { background: linear-gradient(135deg, #dc2626, #991b1b); transform: scale(1.08); box-shadow: 0 0 25px rgba(239, 68, 68, 0.8); animation: none; }
+        @keyframes pulse-blocked { 0%, 100% { box-shadow: 0 0 5px rgba(239, 68, 68, 0.4); } 50% { box-shadow: 0 0 20px rgba(239, 68, 68, 0.8); } }
+        
+        .btn-danger { background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; font-weight: 700; border-radius: 10px; padding: 0.5rem 1rem; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(244, 63, 94, 0.4); }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(244, 63, 94, 0.8); }
+        .btn-grad { background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; font-weight: 700; border-radius: 10px; padding: 0.5rem 1rem; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(14, 165, 233, 0.4); }
+        .btn-grad:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(14, 165, 233, 0.8); }
+        .btn-yellow { background: linear-gradient(135deg, #eab308, #ca8a04); color: white; font-weight: 700; border-radius: 10px; padding: 0.5rem 1rem; transition: all 0.3s ease; box-shadow: 0 0 15px rgba(234, 179, 8, 0.4); }
+        .btn-yellow:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(234, 179, 8, 0.8); }
+        
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .card-anim { animation: fadeInUp 0.5s ease-out forwards; }
         
         @media (max-width: 768px) {
             body { zoom: 1; -webkit-text-size-adjust: 100%; }
@@ -24,31 +38,31 @@
 </head>
 <body class="bg-slate-900 text-white p-4 md:p-8">
     <div class="max-w-6xl mx-auto">
-        <div class="flex flex-wrap justify-between items-center gap-2 mb-6">
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-6 card-anim">
             <h1 class="text-xl md:text-3xl font-bold text-sky-400">📋 پنل مدیریت</h1>
             <div class="flex gap-2">
-                <a href="/" class="bg-slate-700 px-3 py-2 rounded text-xs md:text-sm hover:bg-slate-600">صفحه اصلی</a>
-                <a href="/admin/logout" class="bg-red-600 px-3 py-2 rounded text-xs md:text-sm hover:bg-red-700">خروج</a>
+                <a href="/" class="btn-grad text-xs md:text-sm">صفحه اصلی</a>
+                <a href="/admin/logout" class="btn-danger text-xs md:text-sm">خروج</a>
             </div>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="bg-green-600 p-3 rounded mb-4 text-sm">{{ message }}</div>
+                <div class="bg-green-600 p-3 rounded mb-4 text-sm card-anim">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
         <!-- تغییر رمز -->
-        <div class="bg-slate-800 rounded-xl p-4 mb-6 flex flex-wrap items-center gap-4">
+        <div class="glass rounded-xl p-4 mb-6 flex flex-wrap items-center gap-4 card-anim">
             <span class="font-bold text-xs md:text-sm">تغییر رمز مدیر:</span>
             <form method="POST" action="/admin/change_password" class="flex flex-wrap gap-2">
                 <input type="text" name="new_password" placeholder="رمز جدید" required class="p-2 rounded bg-slate-700 text-white border border-slate-600 text-xs md:text-sm">
-                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-xs md:text-sm">تغییر</button>
+                <button type="submit" class="btn-yellow text-xs md:text-sm">تغییر</button>
             </form>
         </div>
 
         <!-- قفل کردن گروهی -->
-        <div class="bg-slate-800 rounded-xl p-4 mb-6">
+        <div class="glass rounded-xl p-4 mb-6 card-anim">
             <h2 class="text-lg font-bold text-yellow-400 mb-3">🔒 قفل کردن گروهی (یک ساعت برای چند روز)</h2>
             <form method="POST" action="/admin/bulk_block" class="space-y-3">
                 <input type="hidden" name="week_offset" value="{{ week_offset }}">
@@ -64,24 +78,24 @@
                 <div class="flex flex-wrap gap-2 items-center">
                     <label class="text-sm font-bold">انتخاب روزها (می‌تونید چند تا تیک بزنید):</label>
                     {% for day in week_dates %}
-                    <label class="flex items-center gap-1 bg-slate-700 px-2 py-1 rounded text-sm cursor-pointer hover:bg-slate-600">
+                    <label class="flex items-center gap-1 bg-slate-700 px-2 py-1 rounded text-sm cursor-pointer hover:bg-slate-600 transition-all">
                         <input type="checkbox" name="bulk_dates" value="{{ day.date }}" class="accent-sky-500">
                         {{ day.day_name }} {{ day.day_num }}
                     </label>
                     {% endfor %}
                 </div>
-                <button type="submit" class="bg-yellow-600 hover:bg-yellow-500 px-4 py-2 rounded text-sm font-bold">قفل گروهی</button>
+                <button type="submit" class="btn-yellow text-sm">قفل گروهی</button>
             </form>
         </div>
 
         <!-- جدول قفل کردن سانس‌ها -->
-        <div class="bg-slate-800 rounded-xl p-4 mb-6">
+        <div class="glass rounded-xl p-4 mb-6 card-anim">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <h2 class="text-lg font-bold text-yellow-400">🔒 قفل کردن تکی (با کلیک روی هر سانس)</h2>
                 <div class="flex gap-2">
-                    <a href="/admin/dashboard?week={{ week_offset - 1 }}" class="px-3 py-1 bg-slate-700 rounded text-sm hover:bg-slate-600">هفته قبل</a>
+                    <a href="/admin/dashboard?week={{ week_offset - 1 }}" class="btn-grad text-sm">هفته قبل</a>
                     <span class="px-3 py-1 bg-slate-700 rounded text-sm font-bold text-sky-400">هفته {{ week_offset }}</span>
-                    <a href="/admin/dashboard?week={{ week_offset + 1 }}" class="px-3 py-1 bg-slate-700 rounded text-sm hover:bg-slate-600">هفته بعد</a>
+                    <a href="/admin/dashboard?week={{ week_offset + 1 }}" class="btn-grad text-sm">هفته بعد</a>
                 </div>
             </div>
 
@@ -136,16 +150,16 @@
         </div>
 
         <!-- جدول رزروها -->
-        <div class="bg-slate-800 rounded-xl overflow-x-auto shadow-lg">
+        <div class="glass rounded-xl overflow-x-auto shadow-lg card-anim">
             <table class="w-full text-right text-xs md:text-sm">
                 <thead class="bg-slate-700"><tr><th class="p-2 md:p-4">سالن</th><th class="p-2 md:p-4">تاریخ</th><th class="p-2 md:p-4">ساعت</th><th class="p-2 md:p-4">نام</th><th class="p-2 md:p-4">واحد</th><th class="p-2 md:p-4">عملیات</th></tr></thead>
                 <tbody>
                     {% for res in reservations %}
-                    <tr class="border-b border-slate-700 hover:bg-slate-700/50">
+                    <tr class="border-b border-slate-700 hover:bg-slate-700/50 transition-all">
                         <td class="p-2 md:p-4 font-bold {% if res[3] == 'gym' %}text-sky-400{% else %}text-purple-400{% endif %}">{{ 'ورزشی' if res[3] == 'gym' else 'اجتماعات' }}</td>
                         <td class="p-2 md:p-4">{{ res[4] }}</td><td class="p-2 md:p-4 font-bold text-sky-400">{{ res[5] }}</td>
                         <td class="p-2 md:p-4">{{ res[1] }}</td><td class="p-2 md:p-4">{{ res[2] }}</td>
-                        <td class="p-2 md:p-4"><a href="/admin/action/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="bg-red-500 px-2 py-1 rounded text-xs hover:bg-red-600">لغو</a></td>
+                        <td class="p-2 md:p-4"><a href="/admin/action/delete/{{ res[0] }}" onclick="return confirm('حذف؟')" class="btn-danger text-xs">لغو</a></td>
                     </tr>
                     {% else %}<tr><td colspan="6" class="p-4 text-center text-slate-400">هیچ رزروی ثبت نشده است</td></tr>{% endfor %}
                 </tbody>
