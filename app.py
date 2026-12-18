@@ -264,11 +264,28 @@ def admin_dashboard():
     
     c.execute("SELECT id, message, created_at FROM feedback ORDER BY created_at DESC")
     feedbacks = c.fetchall()
+    
+    c.execute("SELECT date, time, facility, unit FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
+    booked_data = {}
+    for date, time, facility, unit in c.fetchall():
+        if date not in booked_data:
+            booked_data[date] = {}
+        if facility not in booked_data[date]:
+            booked_data[date][facility] = {}
+        booked_data[date][facility][time] = unit
+
+    c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
+    blocked_data = {}
+    for date, time in c.fetchall():
+        if date not in blocked_data:
+            blocked_data[date] = []
+        blocked_data[date].append(time)
+    
     conn.close()
     
     all_weeks = get_all_future_dates(4)
     
-    return render_template('admin.html', reservations=reservations, blocked=blocked, feedbacks=feedbacks, week_dates=all_weeks, gym_slots=GYM_SLOTS)
+    return render_template('admin.html', reservations=reservations, blocked=blocked, feedbacks=feedbacks, week_dates=week_dates, all_weeks=all_weeks, gym_slots=GYM_SLOTS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, week_offset=week_offset)
 
 @app.route('/admin/block', methods=['POST'])
 @login_required
