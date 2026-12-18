@@ -11,48 +11,40 @@
         [data-theme="dark"] { --bg-color: #0b1120; --text-color: #f8fafc; --glass-bg: rgba(15, 23, 42, 0.85); --glass-border: rgba(255, 255, 255, 0.1); }
         [data-theme="light"] { --bg-color: #f1f5f9; --text-color: #0f172a; --glass-bg: rgba(255, 255, 255, 0.9); --glass-border: rgba(0, 0, 0, 0.1); }
         body { font-family: 'Vazirmatn', sans-serif; background: var(--bg-color); color: var(--text-color); transition: background 0.3s, color 0.3s; }
-        .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(10px); }
-        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.2s; }
+        .glass { background: var(--glass-bg); border: 1px solid var(--glass-border); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+        /* سلول‌های جدول */
+        .grid-cell { display: flex; align-items: center; justify-content: center; height: 50px; border-radius: 8px; font-size: 13px; transition: all 0.25s ease; }
         .free { 
-          background: linear-gradient(135deg, #10b981, #059669); 
-          color: white; 
-          cursor: pointer; 
-          position: relative;
-          overflow: hidden;
-          animation: pulse-free 2s infinite;
+            background: linear-gradient(135deg, #10b981, #059669); color: white; cursor: pointer; 
+            position: relative; overflow: hidden; animation: pulse-free 2s infinite;
         }
         .free:hover { 
-          background: linear-gradient(135deg, #059669, #047857); 
-          transform: scale(1.08); 
-          box-shadow: 0 0 25px rgba(16, 185, 129, 0.8), 0 0 50px rgba(16, 185, 129, 0.3); 
-          animation: none;
+            background: linear-gradient(135deg, #059669, #047857); transform: scale(1.08);
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.8), 0 0 50px rgba(16, 185, 129, 0.3); animation: none;
         }
         .free::after {
-          content: '';
-          position: absolute;
-          top: -50%;
-          left: -50%;
-          width: 200%;
-          height: 200%;
-          background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
-          transform: rotate(45deg);
-          animation: shine 3s infinite;
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(45deg); animation: shine 3s infinite;
         }
-        @keyframes pulse-free {
-          0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.4); }
-          50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); }
+        @keyframes pulse-free { 0%, 100% { box-shadow: 0 0 5px rgba(16, 185, 129, 0.4); } 50% { box-shadow: 0 0 20px rgba(16, 185, 129, 0.8); } }
+        @keyframes shine { 0% { transform: translateX(-100%) rotate(45deg); } 100% { transform: translateX(100%) rotate(45deg); } }
+        
+        .booked { 
+            background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; 
+            animation: pulse-booked 3s infinite;
         }
-        @keyframes shine {
-          0% { transform: translateX(-100%) rotate(45deg); }
-          100% { transform: translateX(100%) rotate(45deg); }
-        }
-        .booked { background: #f43f5e; color: white; }
+        @keyframes pulse-booked { 0%, 100% { box-shadow: 0 0 5px rgba(244, 63, 94, 0.4); } 50% { box-shadow: 0 0 20px rgba(244, 63, 94, 0.8); } }
+        
         .past { background: #334155; color: #94a3b8; }
         .blocked { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
-        
+
+        /* پس‌زمینه‌ها */
         .gym-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0.75)), url('https://raw.githubusercontent.com/aparteman-galeri/aparteman/main/gym-bg.jpg.jpg'); background-size: cover; background-position: center; background-attachment: fixed; }
         .hall-bg { background-image: linear-gradient(rgba(0, 0, 0, 0.65), rgba(0, 0, 0, 0.65)), url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?q=80&w=1470&auto=format&fit=crop'); background-size: cover; background-position: center; background-attachment: fixed; }
 
+        /* چرخ ساعت */
         .picker-container { display: flex; justify-content: center; align-items: center; gap: 10px; direction: ltr; padding: 10px; background: var(--glass-bg); border-radius: 12px; border: 1px solid var(--glass-border); position: relative; width: fit-content; margin: 0 auto; }
         .picker-wheel { height: 150px; width: 60px; overflow-y: scroll; scroll-snap-type: y mandatory; scrollbar-width: none; position: relative; text-align: center; mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); -webkit-mask-image: linear-gradient(to bottom, transparent, black 20%, black 80%, transparent); padding: 50px 0; }
         .picker-wheel::-webkit-scrollbar { display: none; }
@@ -60,36 +52,64 @@
         .picker-item.selected { color: #38bdf8; transform: scale(1.1); }
         .picker-colon { font-size: 24px; font-weight: bold; color: #38bdf8; }
         .picker-highlight { position: absolute; top: 50%; left: 10px; right: 10px; height: 50px; transform: translateY(-50%); background: rgba(56, 189, 248, 0.1); border-top: 2px solid #38bdf8; border-bottom: 2px solid #38bdf8; border-radius: 8px; pointer-events: none; z-index: 10; }
-        
+
+        /* دکمه‌های نئونی */
         .btn-neon {
-          position: relative; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 700; color: #fff;
-          background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; border-radius: 12px;
-          cursor: pointer; overflow: hidden; transition: all 0.3s ease;
-          box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+            position: relative; padding: 0.75rem 1.5rem; font-size: 1rem; font-weight: 700; color: #fff;
+            background: linear-gradient(135deg, #0ea5e9, #6366f1); border: none; border-radius: 12px;
+            cursor: pointer; overflow: hidden; transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
         }
         .btn-neon::before {
-          content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
-          background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
-          transition: left 0.5s ease;
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease;
         }
         .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(14, 165, 233, 0.8), 0 0 50px rgba(99, 102, 241, 0.4); }
         .btn-neon:hover::before { left: 100%; }
 
+        /* دکمه‌های هفته */
+        .btn-week {
+            position: relative; padding: 0.5rem 1rem; font-size: 0.9rem; font-weight: 600; color: #fff;
+            background: rgba(30, 41, 59, 0.8); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            cursor: pointer; transition: all 0.3s ease; backdrop-filter: blur(10px);
+        }
+        .btn-week:hover { background: rgba(56, 189, 248, 0.2); border-color: #38bdf8; box-shadow: 0 0 15px rgba(56, 189, 248, 0.5); transform: translateY(-2px); }
+
+        /* کارت‌های اجتماعات */
         .hall-card {
-          display: flex; justify-content: space-between; align-items: center;
-          padding: 0.75rem 1rem; background: rgba(139, 92, 246, 0.1);
-          border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;
-          transition: all 0.3s ease; position: relative; overflow: hidden;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 0.75rem 1rem; background: rgba(139, 92, 246, 0.1);
+            border: 1px solid rgba(139, 92, 246, 0.3); border-radius: 12px;
+            transition: all 0.3s ease; position: relative; overflow: hidden;
         }
         .hall-card::before {
-          content: ''; position: absolute; right: 0; top: 0; height: 100%; width: 4px;
-          background: linear-gradient(to bottom, #a855f7, #6366f1); transition: width 0.3s ease;
+            content: ''; position: absolute; right: 0; top: 0; height: 100%; width: 4px;
+            background: linear-gradient(to bottom, #a855f7, #6366f1); transition: width 0.3s ease;
         }
         .hall-card:hover { background: rgba(139, 92, 246, 0.2); transform: translateX(-5px); box-shadow: 0 0 20px rgba(139, 92, 246, 0.4); }
         .hall-card:hover::before { width: 100%; opacity: 0.1; }
         .hall-date { color: #d8b4fe; font-size: 0.85rem; }
         .hall-time { color: #a855f7; font-weight: 700; font-size: 0.9rem; }
-        
+
+        /* انیمیشن ورود */
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .card-anim { animation: fadeInUp 0.5s ease-out forwards; }
+
+        /* دکمه‌های عمومی */
+        .btn-grad {
+            background: linear-gradient(135deg, #0ea5e9, #6366f1); color: white; font-weight: 700;
+            border-radius: 12px; padding: 0.75rem 1.5rem; transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(14, 165, 233, 0.4);
+        }
+        .btn-grad:hover { transform: translateY(-2px); box-shadow: 0 0 25px rgba(14, 165, 233, 0.8); }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #f43f5e, #e11d48); color: white; font-weight: 700;
+            border-radius: 8px; padding: 0.5rem 1rem; transition: all 0.3s ease;
+        }
+        .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 0 20px rgba(244, 63, 94, 0.6); }
+
         @media (max-width: 768px) {
             body { zoom: 1; -webkit-text-size-adjust: 100%; }
             .grid-cell { height: 40px; font-size: 11px; }
@@ -99,22 +119,22 @@
 <body class="min-h-screen py-10 px-4 md:px-8" data-theme="dark" data-device="{{ device }}">
     <div class="max-w-6xl mx-auto">
         
-        <div class="flex justify-between items-center mb-6">
+        <div class="flex justify-between items-center mb-6 card-anim">
             <h1 class="text-3xl font-extrabold text-sky-400">رزرو سالن‌ها</h1>
             <div class="flex gap-2">
-                <button onclick="toggleTheme()" class="p-2 glass rounded-lg hover:bg-slate-700 transition"><i data-lucide="sun-moon" class="w-5 h-5"></i></button>
-                <a href="/admin" class="p-2 glass rounded-lg hover:bg-slate-700 transition" title="پنل مدیر"><i data-lucide="shield" class="w-5 h-5"></i></a>
+                <button onclick="toggleTheme()" class="p-2 glass rounded-lg hover:bg-slate-700 transition-all hover:scale-110"><i data-lucide="sun-moon" class="w-5 h-5"></i></button>
+                <a href="/admin" class="p-2 glass rounded-lg hover:bg-slate-700 transition-all hover:scale-110" title="پنل مدیر"><i data-lucide="shield" class="w-5 h-5"></i></a>
             </div>
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
-                <div class="mb-4 p-4 rounded-xl glass border-r-4 {% if category == 'success' %}text-green-400 border-green-500{% else %}text-red-400 border-red-500{% endif %} animate-pulse">{{ message }}</div>
+                <div class="mb-4 p-4 rounded-xl glass border-r-4 {% if category == 'success' %}text-green-400 border-green-500{% else %}text-red-400 border-red-500{% endif %} animate-pulse card-anim">{{ message }}</div>
             {% endfor %}
         {% endwith %}
 
         {% if hall_reservations %}
-        <div class="glass rounded-2xl p-4 mb-6 border border-purple-500/30">
+        <div class="glass rounded-2xl p-4 mb-6 border border-purple-500/30 card-anim">
             <h2 class="text-lg font-bold mb-3 text-purple-300 flex items-center gap-2"><i data-lucide="calendar-check" class="w-5 h-5"></i> رزروهای ثبت‌شده سالن اجتماعات</h2>
             <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
                 {% for res in hall_reservations %}
@@ -127,7 +147,7 @@
         </div>
         {% endif %}
 
-        <div class="glass rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-center">
+        <div class="glass rounded-2xl p-4 mb-6 flex flex-col md:flex-row gap-4 items-center card-anim">
             <form method="GET" class="flex gap-2 w-full md:w-auto">
                 <select name="search_unit" class="px-4 py-2 rounded-lg bg-slate-800/50 border border-slate-600 text-white w-full md:w-40 focus:outline-none focus:border-sky-500">
                     <option value="">انتخاب واحد</option>
@@ -140,7 +160,7 @@
             {% if search_unit and user_reservations %}
                 <div class="flex-1 flex flex-wrap gap-2">
                     {% for res in user_reservations %}
-                        <div class="bg-slate-800/80 border border-slate-600 rounded-lg p-2 text-sm flex items-center gap-2">
+                        <div class="bg-slate-800/80 border border-slate-600 rounded-lg p-2 text-sm flex items-center gap-2 hover:border-sky-500 transition-all">
                             <span class="text-sky-400">{{ res[2] }} ({{ res[3] }})</span>
                             <form method="POST" onsubmit="return confirm('لغو شود؟')">
                                 <input type="hidden" name="action" value="cancel_user">
@@ -156,18 +176,18 @@
             {% endif %}
         </div>
 
-        <div class="flex justify-center gap-4 mb-4">
-            <a href="/?week={{ week_offset - 1 }}" class="px-4 py-2 glass rounded-lg hover:bg-slate-700 text-sm">هفته قبل</a>
+        <div class="flex justify-center gap-4 mb-4 card-anim">
+            <a href="/?week={{ week_offset - 1 }}" class="btn-week">هفته قبل</a>
             <span class="px-4 py-2 glass rounded-lg text-sm font-bold text-sky-400">هفته {{ week_offset }}</span>
-            <a href="/?week={{ week_offset + 1 }}" class="px-4 py-2 glass rounded-lg hover:bg-slate-700 text-sm">هفته بعد</a>
+            <a href="/?week={{ week_offset + 1 }}" class="btn-week">هفته بعد</a>
         </div>
 
-        <div class="flex gap-4 mb-6 border-b border-slate-700 pb-2">
-            <button onclick="switchTab('gym')" id="tab-gym" class="pb-2 text-lg font-bold flex items-center gap-2 text-sky-400 border-b-2 border-sky-400">سالن ورزشی</button>
-            <button onclick="switchTab('hall')" id="tab-hall" class="pb-2 text-lg font-bold flex items-center gap-2 text-slate-400">سالن اجتماعات</button>
+        <div class="flex gap-4 mb-6 border-b border-slate-700 pb-2 card-anim">
+            <button onclick="switchTab('gym')" id="tab-gym" class="pb-2 text-lg font-bold flex items-center gap-2 text-sky-400 border-b-2 border-sky-400 transition-all">سالن ورزشی</button>
+            <button onclick="switchTab('hall')" id="tab-hall" class="pb-2 text-lg font-bold flex items-center gap-2 text-slate-400 transition-all">سالن اجتماعات</button>
         </div>
 
-        <div id="content-gym" class="gym-bg rounded-2xl p-4 shadow-2xl overflow-x-auto">
+        <div id="content-gym" class="gym-bg rounded-2xl p-4 shadow-2xl overflow-x-auto card-anim">
             <table class="w-full text-center border-collapse">
                 <thead><tr><th class="p-2 text-slate-300 w-16">ساعت</th>{% for day in week_dates %}<th class="p-2 border-b border-slate-600"><div class="font-bold text-white">{{ day.day_name }}</div><div class="text-xs text-slate-300">{{ day.day_num }}</div></th>{% endfor %}</tr></thead>
                 <tbody>
@@ -191,7 +211,7 @@
             </table>
         </div>
 
-        <div id="content-hall" class="hall-bg rounded-2xl p-6 shadow-xl hidden">
+        <div id="content-hall" class="hall-bg rounded-2xl p-6 shadow-xl hidden card-anim">
             <div class="mb-4">
                 <label class="block text-sm font-medium mb-2 text-center text-white">تاریخ رزرو (تا ۴ هفته آینده)</label>
                 <select id="hall-date-select" class="w-full max-w-xs mx-auto block p-3 rounded-xl bg-slate-900/80 border border-slate-600 text-white text-center">
@@ -202,7 +222,7 @@
             </div>
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center text-white">ساعت شروع</label><div class="picker-container" id="start-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="start-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="start-minute-wheel"></div></div></div>
             <div class="mb-6"><label class="block text-sm font-medium mb-2 text-center text-white">ساعت پایان</label><div class="picker-container" id="end-picker"><div class="picker-highlight"></div><div class="picker-wheel" id="end-hour-wheel"></div><span class="picker-colon">:</span><div class="picker-wheel" id="end-minute-wheel"></div></div></div>
-            <button onclick="openHallModal()" class="w-full py-3 bg-sky-600 hover:bg-sky-500 text-white font-bold rounded-xl">ادامه و تکمیل اطلاعات</button>
+            <button onclick="openHallModal()" class="w-full btn-grad py-3">ادامه و تکمیل اطلاعات</button>
         </div>
 
         <div id="modal-gym" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو ورزشی</h2><p id="modal-gym-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="gym"><input type="hidden" name="date" id="gym-date"><input type="hidden" name="gym_slot" id="gym-time"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><select name="unit" required class="w-full p-2 rounded bg-slate-700 text-white"><option value="">انتخاب واحد</option>{% for u in units %}<option value="{{ u }}">واحد {{ u }}</option>{% endfor %}</select>
@@ -225,9 +245,9 @@
                 <p>• ازتون خواهش مندم پس از اتمام ورزشتون وسایل رو سر جای اولیه بزارید و همینجوری وسط سالن رها نکنید.</p>
                 <p>• خواهش مندم با کفش کثیف وارد سالن نشین.</p>
             </div>
-            <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
+            <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('gym')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 btn-grad py-2">تایید</button></div></form></div></div>
 
-        <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><select name="unit" required class="w-full p-2 rounded bg-slate-700 text-white"><option value="">انتخاب واحد</option>{% for u in units %}<option value="{{ u }}">واحد {{ u }}</option>{% endfor %}</select><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 bg-sky-600 p-2 rounded">تایید</button></div></form></div></div>
+        <div id="modal-hall" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-50"><div class="glass p-6 rounded-2xl w-96"><h2 class="text-xl font-bold mb-4">ثبت رزرو اجتماعات</h2><p id="modal-hall-info" class="text-sm mb-4 text-slate-300"></p><form method="POST" class="space-y-3"><input type="hidden" name="facility" value="hall"><input type="hidden" name="date" id="hall-date"><input type="hidden" name="start_hour" id="hall-start-hour"><input type="hidden" name="start_minute" id="hall-start-minute"><input type="hidden" name="end_hour" id="hall-end-hour"><input type="hidden" name="end_minute" id="hall-end-minute"><input type="text" name="name" placeholder="نام و نام خانوادگی" required class="w-full p-2 rounded bg-slate-700 text-white"><select name="unit" required class="w-full p-2 rounded bg-slate-700 text-white"><option value="">انتخاب واحد</option>{% for u in units %}<option value="{{ u }}">واحد {{ u }}</option>{% endfor %}</select><div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('hall')" class="flex-1 bg-slate-600 p-2 rounded">انصراف</button><button type="submit" class="flex-1 btn-grad py-2">تایید</button></div></form></div></div>
     </div>
 
     <script>
