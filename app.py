@@ -56,6 +56,10 @@ def init_db():
     c.execute('''CREATE TABLE IF NOT EXISTS blocked_slots
                  (id INTEGER PRIMARY KEY AUTOINCREMENT,
                   date TEXT NOT NULL, time TEXT NOT NULL, reason TEXT)''')
+    c.execute('''CREATE TABLE IF NOT EXISTS feedback
+                 (id INTEGER PRIMARY KEY AUTOINCREMENT,
+                  message TEXT NOT NULL,
+                  created_at TEXT NOT NULL)''')
     c.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('admin_password', 'admin123')")
     conn.commit()
     conn.close()
@@ -99,6 +103,21 @@ def index():
     week_offset = int(request.args.get('week', 0))
     
     if request.method == 'POST':
+        action = request.form.get('action')
+
+        if action == 'feedback':
+            message = request.form.get('message', '').strip()
+            if message:
+                conn = sqlite3.connect('reservations.db')
+                c = conn.cursor()
+                c.execute("INSERT INTO feedback (message, created_at) VALUES (?, ?)", (message, get_iran_now().strftime('%Y-%m-%d %H:%M')))
+                conn.commit()
+                conn.close()
+                flash('انتقاد شما با موفقیت ثبت شد. سپاسگزاریم!', 'success')
+            else:
+                flash('لطفاً متن انتقاد را وارد کنید.', 'error')
+            return redirect(url_for('index', week=week_offset))
+
         name = request.form['name']
         unit = request.form['unit'].strip()
         
@@ -108,7 +127,6 @@ def index():
 
         facility = request.form['facility']
         date = request.form['date']
-        action = request.form.get('action')
 
         conn = sqlite3.connect('reservations.db')
         c = conn.cursor()
@@ -170,14 +188,14 @@ def index():
     
     conn = sqlite3.connect('reservations.db')
     c = conn.cursor()
-    c.execute("SELECT date, time, facility FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
+    c.execute("SELECT date, time, facility, unit FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     booked_data = {}
-    for date, time, facility in c.fetchall():
+    for date, time, facility, unit in c.fetchall():
         if date not in booked_data:
             booked_data[date] = {}
         if facility not in booked_data[date]:
-            booked_data[date][facility] = []
-        booked_data[date][facility].append(time)
+            booked_data[date][facility] = {}
+        booked_data[date][facility][time] = unit
 
     c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
     blocked_data = {}
@@ -186,6 +204,10 @@ def index():
             blocked_data[date] = []
         blocked_data[date].append(time)
 
+    c.execute("SELECT facility, date, time, name, unit FROM reservations WHERE date >= ? ORDER BY date, time", (today_str,))
+    all_reservations_raw = c.fetchall()
+    all_reservations = [(r[0], date_to_jalali_str(r[1]), r[2], r[3], r[4]) for r in all_reservations_raw]
+    
     c.execute("SELECT date, time FROM reservations WHERE facility='hall' AND date >= ?", (today_str,))
     hall_reservations_raw = c.fetchall()
     hall_reservations = [(date_to_jalali_str(r[0]), r[1]) for r in hall_reservations_raw]
@@ -199,7 +221,7 @@ def index():
     
     conn.close()
 
-    return render_template('index.html', week_dates=week_dates, all_dates=all_dates, gym_slots=GYM_SLOTS, units=UNITS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset, hall_reservations=hall_reservations, device=session.get('device'))
+    return render_template('index.html', week_dates=week_dates, all_dates=all_dates, gym_slots=GYM_SLOTS, units=UNITS, booked_data=booked_data, blocked_data=blocked_data, today=today_str, user_reservations=user_reservations, search_unit=search_unit, week_offset=week_offset, hall_reservations=hall_reservations, all_reservations=all_reservations, device=session.get('device'))
 
 def login_required(f):
     @wraps(f)
@@ -236,25 +258,32 @@ def admin_dashboard():
     reservations_raw = c.fetchall()
     reservations = [(r[0], r[1], r[2], r[3], date_to_jalali_str(r[4]), r[5]) for r in reservations_raw]
     
-    c.execute("SELECT date, time FROM blocked_slots WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
-    blocked_data = {}
-    for date, time in c.fetchall():
-        if date not in blocked_data:
-            blocked_data[date] = []
-        blocked_data[date].append(time)
+    c.execute("SELECT id, date, time, reason FROM blocked_slots ORDER BY date, time")
+    blocked_raw = c.fetchall()
+    blocked = [(b[0], date_to_jalali_str(b[1]), b[2], b[3]) for b in blocked_raw]
     
-    c.execute("SELECT date, time, facility FROM reservations WHERE date >= ? AND date <= ?", (week_dates[0]['date'], week_dates[-1]['date']))
-    booked_data = {}
-    for date, time, facility in c.fetchall():
-        if date not in booked_data:
-            booked_data[date] = {}
-        if facility not in booked_data[date]:
-            booked_data[date][facility] = []
-        booked_data[date][facility].append(time)
-    
+    c.execute("SELECT id, message, created_at FROM feedback ORDER BY created_at DESC")
+    feedbacks = c.fetchall()
     conn.close()
     
-    return render_template('admin.html', reservations=reservations, week_dates=week_dates, gym_slots=GYM_SLOTS, blocked_data=blocked_data, booked_data=booked_data, today=today_str, week_offset=week_offset)
+    all_weeks = get_all_future_dates(4)
+    
+    return render_template('admin.html', reservations=reservations, blocked=blocked, feedbacks=feedbacks, week_dates=all_weeks, gym_slots=GYM_SLOTS)
+
+@app.route('/admin/block', methods=['POST'])
+@login_required
+def admin_block():
+    date = request.form['block_date']
+    time = request.form['block_time']
+    reason = request.form.get('reason', '')
+    if date and time:
+        conn = sqlite3.connect('reservations.db')
+        c = conn.cursor()
+        c.execute("INSERT INTO blocked_slots (date, time, reason) VALUES (?, ?, ?)", (date, time, reason))
+        conn.commit()
+        conn.close()
+        flash('سانس با موفقیت قفل شد.', 'success')
+    return redirect(url_for('admin_dashboard'))
 
 @app.route('/admin/toggle_block', methods=['POST'])
 @login_required
@@ -306,6 +335,17 @@ def admin_action(action, id):
     conn.commit()
     conn.close()
     flash('عملیات انجام شد.', 'success')
+    return redirect(url_for('admin_dashboard'))
+
+@app.route('/admin/delete_feedback/<int:id>')
+@login_required
+def admin_delete_feedback(id):
+    conn = sqlite3.connect('reservations.db')
+    c = conn.cursor()
+    c.execute("DELETE FROM feedback WHERE id=?", (id,))
+    conn.commit()
+    conn.close()
+    flash('انتقاد حذف شد.', 'success')
     return redirect(url_for('admin_dashboard'))
 
 @app.route('/admin/change_password', methods=['POST'])
